@@ -37,7 +37,10 @@ export const waterSchema = z
     error: "Podaj oba kierunki sektora od lądu albo żaden",
   });
 
-export const credentialsSchema = z.object({ email: z.email(), password: z.string().min(1) });
+export const credentialsSchema = z.object({
+  email: z.email({ pattern: z.regexes.html5Email }),
+  password: z.string().min(1),
+});
 
 export const formToObject = (fd: FormData) => Object.fromEntries(fd.entries());
 

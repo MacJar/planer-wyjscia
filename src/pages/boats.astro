@@ -61,7 +61,7 @@ const boats = await listBoats(db);
             </label>
             <label>
               <span class="text-sm">Limit wiatru °B</span>
-              <input name="max_wind_bft" type="number" min="0" max="12" value={b.max_wind_bft} class="field" />
+              <input name="max_wind_bft" required type="number" min="0" max="12" value={b.max_wind_bft} class="field" />
             </label>
             <label class="flex items-center min-h-11 gap-3">
               <input type="checkbox" name="can_reef" class="accent-ink size-5" checked={b.can_reef} /> można refować
@@ -92,7 +92,7 @@ const boats = await listBoats(db);
     </label>
     <label>
       <span class="text-sm">Limit wiatru dla łodzi (°B)</span>
-      <input name="max_wind_bft" type="number" min="0" max="12" value="5" class="field" />
+      <input name="max_wind_bft" required type="number" min="0" max="12" value="5" class="field" />
     </label>
     <label class="flex items-center min-h-11 gap-3">
       <input type="checkbox" name="can_reef" class="accent-ink size-5" checked /> łódź można zrefować

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boatSchema, waterSchema } from "./forms";
+import { boatSchema, credentialsSchema, profileSchema, waterSchema } from "./forms";
 
 const water = {
   name: "Zatoka",
@@ -32,5 +32,23 @@ describe("waterSchema", () => {
 describe("boatSchema", () => {
   it("rejects a cleared wind limit", () => {
     expect(boatSchema.safeParse({ name: "Omega", max_wind_bft: "" }).success).toBe(false);
+  });
+});
+
+describe("profileSchema", () => {
+  it("rejects a cleared threshold", () => {
+    const profile = { experience_level: "beginner", max_wind_bft: "3", max_gust_bft: "" };
+    expect(profileSchema.safeParse(profile).success).toBe(false);
+  });
+});
+
+describe("credentialsSchema", () => {
+  it.each([
+    [{ email: "jan!x@example.com", password: "sekret" }, true],
+    [{ email: "to nie adres", password: "sekret" }, false],
+    [{ email: "jan@example.com", password: "" }, false],
+    [{}, false],
+  ])("%j → %s", (form, ok) => {
+    expect(credentialsSchema.safeParse(form).success).toBe(ok);
   });
 });
