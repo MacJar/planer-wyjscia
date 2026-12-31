@@ -28,22 +28,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # The reviewer comes from the base branch, so a pull request cannot rewrite its own judge.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.base_ref }}
+          path: reviewer
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
           fetch-depth: 0 # full history, otherwise there is no base to diff against
-          persist-credentials: false # the agent can read the checkout, so keep the token out of .git/config
+          persist-credentials: false # the agent can read this checkout, so keep the token out of .git/config
 
       - name: Compute diff
+        working-directory: pr
         env:
           BASE_REF: ${{ github.base_ref }}
-        # Course skills and lock files are generated; they would drown the real change.
-        run: git diff "origin/$BASE_REF...HEAD" -- . ':!.claude' ':!**/package-lock.json' ':!package-lock.json' > "$RUNNER_TEMP/pr.diff"
+        # Course files and lock files are generated and would drown the real change; the file list still shows them.
+        run: |
+          range="origin/$BASE_REF...HEAD"
+          {
+            git diff --stat=200 "$range"
+            git diff "$range" -- . ':!.claude/skills' ':!.claude/prompts' ':!.claude/config-templates' ':!**/package-lock.json' ':!package-lock.json'
+          } > "$RUNNER_TEMP/pr.diff"
 
       - id: review
-        uses: ./.github/actions/ai-reviewer
+        uses: ./reviewer/.github/actions/ai-reviewer
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          repo-dir: ${{ github.workspace }}
+          repo-dir: ${{ github.workspace }}/pr
           pr-title: ${{ github.event.pull_request.title }}
           pr-body: ${{ github.event.pull_request.body }}
           diff-file: ${{ runner.temp }}/pr.diff

@@ -79,4 +79,4 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint, `astro check`, unit tests, build, smoke and e2e (local Supabase, stubbed forecast) on every push and PR to `main`, and deploys to Cloudflare Workers after a merge. It reads `SUPABASE_URL` and `SUPABASE_KEY` from repository variables and `CLOUDFLARE_API_TOKEN` from secrets.
 
-`.github/workflows/review.yml` runs a code review agent (`ai-reviewer/`) on every PR to `main`: it comments, sets `ai-cr:passed` or `ai-cr:failed`, and fails the check on a `fail` verdict. Add the `ai-cr:review` label to run it again. It needs the `CLAUDE_CODE_OAUTH_TOKEN` secret.
+`.github/workflows/review.yml` runs a code review agent (`ai-reviewer/`) on every PR to `main`: it comments, sets `ai-cr:passed` or `ai-cr:failed`, and fails the check on a `fail` verdict. Add the `ai-cr:review` label to run it again. The reviewer runs from `main`, so changes to `ai-reviewer/` or its action take effect after the merge. It needs the `CLAUDE_CODE_OAUTH_TOKEN` secret.
