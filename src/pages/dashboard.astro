@@ -1,12 +1,12 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
 import { requireSession } from "@/lib/services/session";
-import { getProfile, listBoats, listWaterBodies, toBoat, toThresholds, toWaterBody } from "@/lib/services/sailing";
-import { DEFAULT_OPEN_METEO_BASE_URL, fetchForecast, OPEN_METEO_ATTRIBUTION } from "@/lib/forecast/openMeteo";
-import { OPEN_METEO_BASE_URL } from "astro:env/server";
-import { verdictsForForecast } from "@/lib/verdict/verdict";
+import { toWaterBody } from "@/lib/services/sailing";
+import { forecastFor } from "@/lib/services/forecast";
+import { loadOuting } from "@/lib/services/outing";
+import { OPEN_METEO_ATTRIBUTION } from "@/lib/forecast/openMeteo";
 import { knotsToBeaufort } from "@/lib/verdict/beaufort";
-import type { HourVerdict, Verdict } from "@/lib/verdict/types";
+import type { Verdict } from "@/lib/verdict/types";
 import { describeChanges } from "@/lib/verdict/outlook";
 import WindRose from "@/components/outing/WindRose.astro";
 import WindChart from "@/components/outing/WindChart.astro";
@@ -14,24 +14,14 @@ import VerdictMark from "@/components/outing/VerdictMark.astro";
 import { cn } from "@/lib/utils";
 
 const { user, db } = requireSession(Astro);
-const [profile, boats, waters] = await Promise.all([getProfile(db, user.id), listBoats(db), listWaterBodies(db)]);
-const boat = boats.find((b) => b.id === Astro.url.searchParams.get("boat")) ?? boats.at(0);
-const water = waters.find((w) => w.id === Astro.url.searchParams.get("water")) ?? waters.at(0);
-
-let hours: Awaited<ReturnType<typeof fetchForecast>> = [];
-let verdicts: HourVerdict[] = [];
-if (boat && water) {
-  hours = await fetchForecast(
-    water.latitude,
-    water.longitude,
-    12,
-    fetch,
-    OPEN_METEO_BASE_URL ?? DEFAULT_OPEN_METEO_BASE_URL,
-  );
-  verdicts = verdictsForForecast(hours, toThresholds(profile), toBoat(boat), toWaterBody(water));
-}
-const now = verdicts.at(0);
-const rows = verdicts.map((v, i) => ({ v, h: hours[i] }));
+const { searchParams } = Astro.url;
+const outing = await loadOuting(
+  db,
+  user.id,
+  { boatId: searchParams.get("boat"), waterId: searchParams.get("water") },
+  forecastFor,
+);
+const { profile, boats, waters } = outing;
 const LABEL: Record<Verdict, string> = {
   go: "Płyniemy",
   reef: "Płyniemy z refem",
@@ -52,8 +42,8 @@ const groups = [
 ].filter((g) => g.items.length > 0);
 ---
 
-<AppLayout title="Dziś na wodzie" hideTitle={Boolean(boat && water)}>
-  {(!boat || !water) && (
+<AppLayout title="Dziś na wodzie" hideTitle={outing.status === "assessed"}>
+  {outing.status === "incomplete" && (
     <>
       <p class="mb-5 text-lg">Żeby zobaczyć werdykt, dodaj co najmniej jedną łódź i jeden akwen.</p>
       <div class="flex flex-wrap gap-3">
@@ -66,14 +56,14 @@ const groups = [
       </div>
     </>
   )}
-  {boat && water && (
+  {outing.status === "assessed" && (
     <>
       <form method="GET" class="grid grid-cols-2 gap-4">
         <label>
           <span class="text-sm">Łódź</span>
           <select name="boat" class="field bg-transparent px-0 font-semibold" onchange="this.form.submit()">
             {boats.map((b) => (
-              <option value={b.id} selected={b.id === boat.id}>
+              <option value={b.id} selected={b.id === outing.boat.id}>
                 {b.name}
               </option>
             ))}
@@ -85,7 +75,7 @@ const groups = [
             {groups.map((g) => (
               <optgroup label={g.label}>
                 {g.items.map((w) => (
-                  <option value={w.id} selected={w.id === water.id}>
+                  <option value={w.id} selected={w.id === outing.water.id}>
                     {w.name}
                   </option>
                 ))}
@@ -99,37 +89,37 @@ const groups = [
       </form>
       <div class="mt-5 md:flex md:items-center md:gap-12">
         <WindRose
-          sector={toWaterBody(water).offshoreSector}
-          direction={hours.at(0)?.directionDeg}
+          sector={toWaterBody(outing.water).offshoreSector}
+          direction={outing.assessment.hours.at(0)?.forecast.directionDeg}
           class="mx-auto w-72 shrink-0 md:mx-0 md:w-[22rem]"
         />
         <section class="mt-3" data-testid="verdict-card">
-          <p>{now ? `Najbliższa godzina, ${hhmm(now.time)}` : "Najbliższa godzina"}</p>
+          <p>{["Najbliższa godzina", hhmm(outing.assessment.current.time)].filter(Boolean).join(", ")}</p>
           <div class="mt-1 flex items-center gap-4">
             <VerdictMark
-              verdict={now?.verdict ?? "no-data"}
+              verdict={outing.assessment.current.verdict}
               class="size-14 shrink-0 md:size-20 [&>svg]:max-h-none [&>svg]:max-w-none"
             />
             <h1
               class:list={cn(
                 "text-[2.6rem] leading-none font-extrabold tracking-tight md:text-7xl",
-                TEXT[now?.verdict ?? "no-data"],
+                TEXT[outing.assessment.current.verdict],
               )}
               data-testid="verdict-label"
             >
-              {LABEL[now?.verdict ?? "no-data"]}
+              {LABEL[outing.assessment.current.verdict]}
             </h1>
           </div>
-          <p class="mt-3 text-lg">{now ? now.reason : "Nie udało się pobrać prognozy. Spróbuj za chwilę."}</p>
-          <p class="text-lg font-semibold">{describeChanges(verdicts)}</p>
+          <p class="mt-3 text-lg">{outing.assessment.current.reason}</p>
+          <p class="text-lg font-semibold">{describeChanges(outing.assessment.hours.map((h) => h.verdict))}</p>
         </section>
       </div>
-      {now && (
+      {outing.assessment.hours.length > 0 && (
         <section class="mt-8">
           <h2 class="mb-3 text-xl font-bold">Najbliższe 12 godzin</h2>
-          <WindChart hours={hours} verdicts={verdicts} maxGustBft={profile.max_gust_bft} />
+          <WindChart hours={outing.assessment.hours} maxGustBft={profile.max_gust_bft} />
           <ol class="border-ink mt-6 border-t-2 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-6 md:gap-x-12">
-            {rows.map(({ v, h }) => (
+            {outing.assessment.hours.map(({ verdict: v, forecast: h }) => (
               <li class="border-ink/25 grid grid-cols-[3.25rem_2.5rem_1fr_1.75rem] items-center gap-x-3 border-b py-2.5">
                 <span class="text-lg font-bold">{hhmm(v.time)}</span>
                 <VerdictMark verdict={v.verdict} class="size-10" />
