@@ -14,14 +14,18 @@ import VerdictMark from "@/components/outing/VerdictMark.astro";
 import { cn } from "@/lib/utils";
 
 const { user, db } = requireSession(Astro);
-const { searchParams } = Astro.url;
-const outing = await loadOuting(
-  db,
-  user.id,
-  { boatId: searchParams.get("boat"), waterId: searchParams.get("water") },
-  forecastFor,
-);
+/** The "choose…" options submit an empty value, which means no selection. */
+const param = (name: string) => {
+  const value = Astro.url.searchParams.get(name);
+  return value === "" ? null : value;
+};
+const outing = await loadOuting(db, user.id, { boatId: param("boat"), waterId: param("water") }, forecastFor);
 const { profile, boats, waters } = outing;
+const known = (items: { id: string }[], id: string | null) => items.find((item) => item.id === id)?.id;
+const selected =
+  outing.status === "assessed"
+    ? { boat: outing.boat.id, water: outing.water.id }
+    : { boat: known(boats, param("boat")), water: known(waters, param("water")) };
 const LABEL: Record<Verdict, string> = {
   go: "Płyniemy",
   reef: "Płyniemy z refem",
@@ -56,37 +60,52 @@ const groups = [
       </div>
     </>
   )}
+  {outing.status !== "incomplete" && (
+    <form method="GET" class="grid grid-cols-2 gap-4">
+      <label>
+        <span class="text-sm">Łódź</span>
+        <select name="boat" class="field bg-transparent px-0 font-semibold" onchange="this.form.submit()">
+          {!selected.boat && <option value="">Wybierz łódź</option>}
+          {boats.map((b) => (
+            <option value={b.id} selected={b.id === selected.boat}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="text-sm">Akwen</span>
+        <select name="water" class="field water-name bg-transparent px-0" onchange="this.form.submit()">
+          {!selected.water && <option value="">Wybierz akwen</option>}
+          {groups.map((g) => (
+            <optgroup label={g.label}>
+              {g.items.map((w) => (
+                <option value={w.id} selected={w.id === selected.water}>
+                  {w.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <noscript>
+        <button class="btn">Pokaż</button>
+      </noscript>
+    </form>
+  )}
+  {outing.status === "unknown-selection" && (
+    <section class="mt-8" data-testid="unknown-selection">
+      <p class="text-lg font-semibold">
+        {outing.missing === "boat" ? "Nie masz łodzi z tego linku." : "Nie masz akwenu z tego linku."}
+      </p>
+      <p class="text-lg">
+        {outing.missing === "boat" ? "Mogła zostać usunięta." : "Mógł zostać usunięty."} Wybierz z listy, a pokażemy
+        werdykt.
+      </p>
+    </section>
+  )}
   {outing.status === "assessed" && (
     <>
-      <form method="GET" class="grid grid-cols-2 gap-4">
-        <label>
-          <span class="text-sm">Łódź</span>
-          <select name="boat" class="field bg-transparent px-0 font-semibold" onchange="this.form.submit()">
-            {boats.map((b) => (
-              <option value={b.id} selected={b.id === outing.boat.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span class="text-sm">Akwen</span>
-          <select name="water" class="field water-name bg-transparent px-0" onchange="this.form.submit()">
-            {groups.map((g) => (
-              <optgroup label={g.label}>
-                {g.items.map((w) => (
-                  <option value={w.id} selected={w.id === outing.water.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <noscript>
-          <button class="btn">Pokaż</button>
-        </noscript>
-      </form>
       <div class="mt-5 md:flex md:items-center md:gap-12">
         <WindRose
           sector={toWaterBody(outing.water).offshoreSector}

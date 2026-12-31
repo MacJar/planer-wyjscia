@@ -51,9 +51,20 @@ describe("loadOuting", () => {
     expect(outing.status === "assessed" && outing.assessment.current.verdict).toBe("go");
   });
 
-  it("is incomplete without a boat and does not fetch a forecast", async () => {
+  it.each([
+    [{ boatId: "sprzedana", waterId: "zalew" }, "boat"],
+    [{ boatId: "duza", waterId: "usuniety" }, "water"],
+  ])("gives no verdict for a selection the sailor does not have: %j", async (selection, missing) => {
     const forecastFor = vi.fn();
-    const outing = await loadOuting(dbWith({ ...tables, boats: [] }), "u1", nothing, forecastFor);
+    const outing = await loadOuting(dbWith(tables), "u1", selection, forecastFor);
+    expect(outing).toMatchObject({ status: "unknown-selection", missing });
+    expect(outing).not.toHaveProperty("assessment");
+    expect(forecastFor).not.toHaveBeenCalled();
+  });
+
+  it.each(["boats", "water_bodies"])("is incomplete without %s and does not fetch a forecast", async (table) => {
+    const forecastFor = vi.fn();
+    const outing = await loadOuting(dbWith({ ...tables, [table]: [] }), "u1", nothing, forecastFor);
     expect(outing.status).toBe("incomplete");
     expect(forecastFor).not.toHaveBeenCalled();
   });

@@ -18,8 +18,11 @@ export interface OutingHour {
 export interface OutingAssessment {
   /** Always present: without a forecast it is "no-data", never a guess. */
   current: HourVerdict;
+  /** Exactly OUTING_HOURS long, or empty when there is no forecast at all. */
   hours: OutingHour[];
 }
+
+export const OUTING_HOURS = 12;
 
 const NO_FORECAST: HourVerdict = {
   time: "",
@@ -28,6 +31,27 @@ const NO_FORECAST: HourVerdict = {
 };
 
 export function assessOuting({ sailor, boat, water, forecast }: OutingInput): OutingAssessment {
-  const hours = forecast.map((hour) => ({ forecast: hour, verdict: verdictForHour(hour, sailor, boat, water) }));
+  const hours = fillMissingHours(forecast).map((hour) => ({
+    forecast: hour,
+    verdict: verdictForHour(hour, sailor, boat, water),
+  }));
   return { current: hours.at(0)?.verdict ?? NO_FORECAST, hours };
+}
+
+/** Hours the forecast did not reach still belong to the outing (PRD US-04): they are shown as "no-data". */
+function fillMissingHours(forecast: ForecastHour[]): ForecastHour[] {
+  const last = forecast.at(-1);
+  if (!last) return [];
+  const missing = Array.from({ length: Math.max(0, OUTING_HOURS - forecast.length) }, (_, i) => ({
+    time: addHours(last.time, i + 1),
+    windKnots: null,
+    gustKnots: null,
+    directionDeg: null,
+  }));
+  return [...forecast.slice(0, OUTING_HOURS), ...missing];
+}
+
+/** Adds hours to a local "YYYY-MM-DDTHH:mm" without applying any time zone. */
+function addHours(time: string, count: number): string {
+  return new Date(Date.parse(`${time}Z`) + count * 3_600_000).toISOString().slice(0, 16);
 }

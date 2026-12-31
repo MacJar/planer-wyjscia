@@ -51,6 +51,11 @@ test("profile, boat and water body drive the verdict; edits and deletion take ef
   await expect(page.getByTestId("verdict-label")).toContainText("Zostajemy");
   await expect(page.getByTestId("verdict-card")).toContainText("Wiatr od lądu");
 
+  // An old link to a boat the sailor no longer has must not answer for another one.
+  await page.goto("/dashboard?boat=00000000-0000-4000-8000-000000000000");
+  await expect(page.getByText("Nie masz łodzi z tego linku.")).toBeVisible();
+  await expect(page.getByTestId("verdict-label")).toHaveCount(0);
+
   await page.goto("/boats");
   await page.getByText("Zmień").click();
   await page.getByRole("button", { name: "Usuń" }).click();
