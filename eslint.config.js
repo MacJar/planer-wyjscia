@@ -79,7 +79,8 @@ const scriptsConfig = defineConfig({
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
-  { ignores: [".claude/**"] },
+  // ai-reviewer is a separate package with its own dependencies and type check.
+  { ignores: [".claude/**", "ai-reviewer/**"] },
   baseConfig,
   reactConfig,
   eslintPluginAstro.configs["flat/recommended"],
