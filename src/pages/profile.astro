@@ -1,0 +1,79 @@
+---
+import AppLayout from "@/layouts/AppLayout.astro";
+import { requireSession } from "@/lib/services/session";
+import { getProfile } from "@/lib/services/sailing";
+import { formToObject, profileSchema } from "@/lib/services/forms";
+import { DEFAULT_THRESHOLDS } from "@/lib/verdict/types";
+
+const { user, db } = requireSession(Astro);
+let message = "";
+if (Astro.request.method === "POST") {
+  const parsed = profileSchema.safeParse(formToObject(await Astro.request.formData()));
+  if (!parsed.success) message = "Sprawdź wartości progów (0–12°B).";
+  else {
+    const { error } = await db
+      .from("sailor_profiles")
+      .upsert({ user_id: user.id, ...parsed.data, updated_at: new Date().toISOString() });
+    message = error ? "Nie udało się zapisać profilu." : "Zapisano.";
+  }
+}
+const profile = await getProfile(db, user.id);
+const levels = [
+  ["beginner", "Początkujący"],
+  ["intermediate", "Średniozaawansowany"],
+  ["advanced", "Zaawansowany"],
+] as const;
+---
+
+<AppLayout title="Profil żeglarza">
+  <p class="mb-4 text-slate-600">
+    Progi w skali Beauforta. Wartości startowe: początkujący 3/4, średni 4/5, zaawansowany 5/6 (wiatr/porywy).
+  </p>
+  {message && <p class="mb-4 rounded-md bg-sky-100 px-3 py-2 text-sky-900">{message}</p>}
+  <form method="POST" class="space-y-4 rounded-xl bg-white p-4 shadow-sm">
+    <label class="block">
+      <span class="text-sm font-medium">Poziom doświadczenia</span>
+      <select name="experience_level" id="level" class="mt-1 w-full rounded-md border px-3 py-2">
+        {levels.map(([v, l]) => (
+          <option value={v} selected={profile.experience_level === v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="grid grid-cols-2 gap-4">
+      <label class="block">
+        <span class="text-sm font-medium">Maks. wiatr (°B)</span>
+        <input
+          name="max_wind_bft"
+          id="wind"
+          type="number"
+          min="0"
+          max="12"
+          value={profile.max_wind_bft}
+          class="mt-1 w-full rounded-md border px-3 py-2"
+        />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Maks. porywy (°B)</span>
+        <input
+          name="max_gust_bft"
+          id="gust"
+          type="number"
+          min="0"
+          max="12"
+          value={profile.max_gust_bft}
+          class="mt-1 w-full rounded-md border px-3 py-2"
+        />
+      </label>
+    </div>
+    <button class="rounded-md bg-sky-800 px-4 py-2 font-medium text-white hover:bg-sky-700">Zapisz</button>
+  </form>
+  <script define:vars={{ defaults: DEFAULT_THRESHOLDS }}>
+    document.getElementById("level").addEventListener("change", (e) => {
+      const d = defaults[e.target.value];
+      document.getElementById("wind").value = d.maxWindBft;
+      document.getElementById("gust").value = d.maxGustBft;
+    });
+  </script>
+</AppLayout>
