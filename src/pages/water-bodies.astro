@@ -20,7 +20,7 @@ if (Astro.request.method === "POST") {
     if (!parsed.success)
       message =
         parsed.error.issues.find((i) => i.code === "custom")?.message ??
-        "Sprawdź nazwę, współrzędne i kierunki akwenu.";
+        "Sprawdź nazwę, współrzędne, kierunki i próg akwenu.";
     else {
       const { error } =
         intent === "update"
@@ -79,11 +79,11 @@ const waters = await listWaterBodies(db);
             </label>
             <label>
               <span class="text-sm">Szerokość</span>
-              <input name="latitude" type="number" step="any" value={w.latitude} class="field" />
+              <input name="latitude" type="number" step="any" required value={w.latitude} class="field" />
             </label>
             <label>
               <span class="text-sm">Długość</span>
-              <input name="longitude" type="number" step="any" value={w.longitude} class="field" />
+              <input name="longitude" type="number" step="any" required value={w.longitude} class="field" />
             </label>
             <label>
               <span class="text-sm">Od lądu: od °</span>
@@ -109,7 +109,15 @@ const waters = await listWaterBodies(db);
             </label>
             <label>
               <span class="text-sm">Próg od lądu °B</span>
-              <input name="offshore_max_bft" type="number" min="0" max="12" value={w.offshore_max_bft} class="field" />
+              <input
+                name="offshore_max_bft"
+                required
+                type="number"
+                min="0"
+                max="12"
+                value={w.offshore_max_bft}
+                class="field"
+              />
             </label>
             <div class="flex items-end gap-2 sm:col-span-3">
               <button name="intent" value="update" class="btn">
@@ -156,7 +164,15 @@ const waters = await listWaterBodies(db);
     </label>
     <label>
       <span class="text-sm">Próg wiatru od lądu (°B)</span>
-      <input name="offshore_max_bft" type="number" min="0" max="12" value={DEFAULT_OFFSHORE_MAX_BFT} class="field" />
+      <input
+        name="offshore_max_bft"
+        required
+        type="number"
+        min="0"
+        max="12"
+        value={DEFAULT_OFFSHORE_MAX_BFT}
+        class="field"
+      />
     </label>
     <button class="btn sm:col-span-2">Dodaj akwen</button>
   </form>

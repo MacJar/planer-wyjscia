@@ -43,7 +43,7 @@ The product's value and its biggest danger sit in one place: the per-hour verdic
 
 | Layer              | Tool                                        | Version | Notes                                                                                                   |
 | ------------------ | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
-| unit + integration | Vitest                                      | 4.x     | colocated `*.test.ts`, `npm test`                                                                       |
+| unit + integration | Vitest                                      | 5.x     | colocated `*.test.ts`, `npm test`                                                                       |
 | e2e                | Playwright                                  | 1.x     | `e2e/`, Chromium only, local Supabase in CI                                                             |
 | API mocking        | local stub server (`e2e/forecast-stub.mjs`) | n/a     | forecast is fetched server-side, so the stub replaces the Open-Meteo base URL via `OPEN_METEO_BASE_URL` |
 | DB security        | Supabase advisors                           | n/a     | run after every migration                                                                               |

@@ -10,6 +10,16 @@ export interface ReviewOptions {
   log?: (line: string) => void;
 }
 
+/** The JSON schema cannot carry the 1-10 range (see review-schema.ts), so it is checked on the answer. */
+export function parseReview(output: unknown): Review {
+  const review = REVIEW_SCHEMA.parse(output);
+  for (const [name, value] of Object.entries(review)) {
+    if (typeof value === "number" && !(value >= 1 && value <= 10))
+      throw new Error(`Ocena ${name}=${value} jest poza skalą 1-10`);
+  }
+  return review;
+}
+
 /** Nobody reviewed the part beyond the limit, so such a change cannot pass, whatever the agent says. */
 export function failIfCut(review: Review, diff: string): Review {
   if (!isCut(diff)) return review;
@@ -47,7 +57,7 @@ export async function reviewPullRequest(input: ReviewInput, options: ReviewOptio
         throw new Error(`Agent nie dokończył review: ${"result" in message ? message.result : message.subtype}`);
       }
       log(`Tury: ${message.num_turns}, czas: ${Math.round(message.duration_ms / 1000)} s`);
-      return failIfCut(REVIEW_SCHEMA.parse(message.structured_output), input.diff);
+      return failIfCut(parseReview(message.structured_output), input.diff);
     }
   }
   throw new Error("Agent zakończył pracę bez wyniku");

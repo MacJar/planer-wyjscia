@@ -66,10 +66,10 @@ commit: 7992769
 ## 5. Ranking
 
 1. **Ocena wyjścia (R-01, R-02, D-01, D-03)** — rdzeń produktu, a pojęcie nie ma nawet nazwy w kodzie. _Gotowe, gdy:_ test z prognozą na 5 godzin daje 7 godzin „brak danych", a `rg "fetchForecast|verdictsForForecast" src/pages` nic nie zwraca.
-2. **Akwen morski (R-06, D-02)** — czeka na decyzję. _Gotowe, gdy:_ test akwenu morskiego bez sektora opisuje ustalone zachowanie.
+2. **Akwen morski (R-06, D-02)** — właściciel zostawił regułę bez zmian. _Gotowe:_ test akwenu morskiego bez sektora opisuje ustalone zachowanie.
 3. **Zapis danych żeglarza (D-04)** — _gotowe, gdy:_ zapis usuniętej łodzi pokazuje błąd.
 
 ## Pytania
 
-- **Q-01 (właściciel produktu):** czy akwen morski bez sektora „od lądu" ma ostrzegać, wymagać sektora, czy działać jak dziś? Odblokowuje D-02 i R-06.
+- **Q-01, rozstrzygnięte 2026-12-31:** akwen morski bez sektora działa jak dziś (PRD §Open Questions, 5). D-02 i R-06 są świadomym ograniczeniem.
 - **Q-02 (właściciel repo):** czy `src/types.ts` ma powstać, czy usunąć ten punkt z `AGENTS.md`? Odblokowuje D-06.

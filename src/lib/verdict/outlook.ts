@@ -14,9 +14,10 @@ export function describeChanges(verdicts: HourVerdict[]): string {
   if (verdicts.length < 2) return "";
   const changes = verdicts.filter((v, i) => i > 0 && v.verdict !== verdicts[i - 1].verdict);
   if (changes.length === 0) return `Bez zmian do ${clock(verdicts[verdicts.length - 1].time)}.`;
-  // The first "stay" is always named, however late it comes: it must not hide behind "further changes".
-  const firstStay = changes.find((v) => v.verdict === "stay");
-  const named = changes.filter((v, i) => i < 2 || v === firstStay);
+  // The first "stay" and the first gap in the data are always named, however late they come:
+  // neither may hide behind "further changes".
+  const mustName = [changes.find((v) => v.verdict === "stay"), changes.find((v) => v.verdict === "no-data")];
+  const named = changes.filter((v, i) => i < 2 || mustName.includes(v));
   const shown = named.map((v) => `od ${clock(v.time)} ${FROM_THEN[v.verdict]}`);
   const sentence = shown.join(", ");
   const more = changes.length > shown.length ? ", z kolejnymi zmianami po drodze" : "";

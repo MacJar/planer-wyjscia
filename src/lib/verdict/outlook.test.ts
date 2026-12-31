@@ -12,6 +12,7 @@ describe("describeChanges", () => {
     [["stay", "stay", "go"], "Od 12:00 płyniemy."],
     [["go", "no-data"], "Od 11:00 brak danych."],
     [["go", "reef", "stay", "go"], "Od 11:00 płyniemy z refem, od 12:00 zostajemy, z kolejnymi zmianami po drodze."],
+    [["go", "reef", "go", "no-data"], "Od 11:00 płyniemy z refem, od 12:00 płyniemy, od 13:00 brak danych."],
     [["go", "reef", "go", "stay"], "Od 11:00 płyniemy z refem, od 12:00 płyniemy, od 13:00 zostajemy."],
   ])("%j → %s", (verdicts, sentence) => {
     expect(describeChanges(day(...verdicts))).toBe(sentence);

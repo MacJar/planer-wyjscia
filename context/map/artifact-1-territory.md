@@ -2,7 +2,7 @@
 
 Repo: MacJar/planer-wyjscia @ 7992769. Historia ma jeden dzień (2026-12-31), więc okno 12 miesięcy oznacza całą historię: 11 commitów bez merge'ów. Pominięto `package-lock.json`, skille w `.claude/` i pliki graficzne.
 
-**Udział agenta:** 10 z 11 commitów ma jako autora agenta (Claude), 1 człowieka (silnik werdyktu i klient prognozy, `809129a`). Podziału na miesiące ani kwartały nie da się zrobić.
+**Udział agenta:** wszystkie 11 commitów napisał agent (Claude). `809129a` (silnik werdyktu i klient prognozy) ma w metadanych autora Macieja Jarlaczyńskiego, bo PR #1 scalono metodą squash; oryginalny commit `a42a184` jest autorstwa agenta. Podziału na miesiące ani kwartały nie da się zrobić.
 
 ## Najczęściej zmieniane pliki
 
