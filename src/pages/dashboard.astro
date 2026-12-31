@@ -64,7 +64,12 @@ const groups = [
     <form method="GET" class="grid grid-cols-2 gap-4">
       <label>
         <span class="text-sm">Łódź</span>
-        <select name="boat" class="field bg-transparent px-0 font-semibold" onchange="this.form.submit()">
+        <select
+          name="boat"
+          class="field bg-transparent px-0 font-semibold"
+          required
+          onchange="this.form.requestSubmit()"
+        >
           {!selected.boat && <option value="">Wybierz łódź</option>}
           {boats.map((b) => (
             <option value={b.id} selected={b.id === selected.boat}>
@@ -75,7 +80,7 @@ const groups = [
       </label>
       <label>
         <span class="text-sm">Akwen</span>
-        <select name="water" class="field water-name bg-transparent px-0" onchange="this.form.submit()">
+        <select name="water" class="field water-name bg-transparent px-0" required onchange="this.form.requestSubmit()">
           {!selected.water && <option value="">Wybierz akwen</option>}
           {groups.map((g) => (
             <optgroup label={g.label}>

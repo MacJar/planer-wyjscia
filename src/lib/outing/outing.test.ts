@@ -44,6 +44,10 @@ describe("assessOuting", () => {
     expect(hours.slice(0, 3).map((h) => h.verdict.verdict)).toEqual(["go", "no-data", "go"]);
   });
 
+  it("ignores hours beyond the twelfth", () => {
+    expect(assess(Array.from({ length: 13 }, (_, i) => hour(i))).hours).toHaveLength(12);
+  });
+
   it("shows hours the forecast did not reach as 'no-data', also past midnight", () => {
     const evening = ["20", "21", "22", "23"].map((h) => ({ ...hour(0), time: `2027-01-05T${h}:00` }));
     const { hours } = assess([...evening, { ...hour(0), time: "2027-01-06T00:00" }]);
