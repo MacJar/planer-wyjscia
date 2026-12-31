@@ -26,66 +26,77 @@ if (Astro.request.method === "POST") {
   }
 }
 const boats = await listBoats(db);
-const input = "mt-1 w-full rounded-md border px-3 py-2";
 ---
 
 <AppLayout title="Łodzie">
-  {message && <p class="mb-4 rounded-md bg-sky-100 px-3 py-2 text-sky-900">{message}</p>}
-  <ul class="mb-6 space-y-3">
-    {boats.length === 0 && <li class="text-slate-500">Nie masz jeszcze łodzi. Dodaj pierwszą poniżej.</li>}
+  {message && (
+    <p class="border-ink mb-5 border-2 bg-white px-3 py-2 font-medium" role="status">
+      {message}
+    </p>
+  )}
+  <ul class="border-ink border-t-2">
+    {boats.length === 0 && <li class="text-lg">Nie masz jeszcze łodzi. Dodaj pierwszą poniżej.</li>}
     {boats.map((b) => (
-      <li class="rounded-xl bg-white p-4 shadow-sm">
-        <form method="POST" class="grid gap-3 sm:grid-cols-5 sm:items-end">
-          <input type="hidden" name="id" value={b.id} />
-          <label class="sm:col-span-2">
-            <span class="text-xs text-slate-500">Nazwa</span>
-            <input name="name" value={b.name} required class:list={input} />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Typ</span>
-            <input name="boat_type" value={b.boat_type} class:list={input} />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Limit wiatru °B</span>
-            <input name="max_wind_bft" type="number" min="0" max="12" value={b.max_wind_bft} class:list={input} />
-          </label>
-          <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="can_reef" checked={b.can_reef} /> można refować
-          </label>
-          <div class="flex gap-2 sm:col-span-5">
-            <button name="intent" value="update" class="rounded-md bg-sky-800 px-3 py-1.5 text-sm text-white">
-              Zapisz
-            </button>
-            <button
-              name="intent"
-              value="delete"
-              class="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700"
-            >
-              Usuń
-            </button>
-          </div>
-        </form>
+      <li class="border-ink/25 border-b">
+        <details class="group">
+          <summary class="flex min-h-16 cursor-pointer items-center gap-3 py-2 marker:content-none [&::-webkit-details-marker]:hidden">
+            <span class="flex-1 leading-snug">
+              <strong class="block text-lg">{b.name}</strong>
+              {[b.boat_type, `wiatr do ${b.max_wind_bft}°B`, b.can_reef ? "można refować" : "bez refowania"]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
+            <span class="text-wind font-semibold underline group-open:hidden">Zmień</span>
+            <span class="text-wind hidden font-semibold underline group-open:inline">Zwiń</span>
+          </summary>
+          <form method="POST" class="grid gap-4 pt-2 pb-6 sm:grid-cols-5 sm:items-end">
+            <input type="hidden" name="id" value={b.id} />
+            <label class="sm:col-span-2">
+              <span class="text-sm">Nazwa</span>
+              <input name="name" value={b.name} required class="field" />
+            </label>
+            <label>
+              <span class="text-sm">Typ</span>
+              <input name="boat_type" value={b.boat_type} class="field" />
+            </label>
+            <label>
+              <span class="text-sm">Limit wiatru °B</span>
+              <input name="max_wind_bft" type="number" min="0" max="12" value={b.max_wind_bft} class="field" />
+            </label>
+            <label class="flex items-center min-h-11 gap-3">
+              <input type="checkbox" name="can_reef" class="accent-ink size-5" checked={b.can_reef} /> można refować
+            </label>
+            <div class="flex gap-2 sm:col-span-5">
+              <button name="intent" value="update" class="btn">
+                Zapisz
+              </button>
+              <button name="intent" value="delete" class="btn-line border-stay text-stay">
+                Usuń
+              </button>
+            </div>
+          </form>
+        </details>
       </li>
     ))}
   </ul>
-  <h2 class="mb-2 text-lg font-semibold">Dodaj łódź</h2>
-  <form method="POST" class="grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2">
+  <h2 class="mt-10 mb-3 text-2xl font-bold">Dodaj łódź</h2>
+  <form method="POST" class="grid gap-4 max-w-2xl sm:grid-cols-2">
     <input type="hidden" name="intent" value="create" />
     <label>
       <span class="text-sm">Nazwa</span>
-      <input name="name" required placeholder="np. Omega Basia" class:list={input} />
+      <input name="name" required placeholder="np. Omega Basia" class="field" />
     </label>
     <label>
       <span class="text-sm">Typ</span>
-      <input name="boat_type" placeholder="np. Omega, Laser, jacht kabinowy" class:list={input} />
+      <input name="boat_type" placeholder="np. Omega, Laser, jacht kabinowy" class="field" />
     </label>
     <label>
       <span class="text-sm">Limit wiatru dla łodzi (°B)</span>
-      <input name="max_wind_bft" type="number" min="0" max="12" value="5" class:list={input} />
+      <input name="max_wind_bft" type="number" min="0" max="12" value="5" class="field" />
     </label>
-    <label class="flex items-center gap-2 text-sm">
-      <input type="checkbox" name="can_reef" checked /> łódź można zrefować
+    <label class="flex items-center min-h-11 gap-3">
+      <input type="checkbox" name="can_reef" class="accent-ink size-5" checked /> łódź można zrefować
     </label>
-    <button class="rounded-md bg-sky-800 px-4 py-2 font-medium text-white sm:col-span-2">Dodaj łódź</button>
+    <button class="btn sm:col-span-2">Dodaj łódź</button>
   </form>
 </AppLayout>

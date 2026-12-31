@@ -1,7 +1,8 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
 import { requireSession } from "@/lib/services/session";
-import { listWaterBodies } from "@/lib/services/sailing";
+import { listWaterBodies, toWaterBody } from "@/lib/services/sailing";
+import WindRose from "@/components/outing/WindRose.astro";
 import { field, formToObject, waterSchema } from "@/lib/services/forms";
 import { DEFAULT_OFFSHORE_MAX_BFT } from "@/lib/verdict/types";
 
@@ -30,134 +31,133 @@ if (Astro.request.method === "POST") {
   }
 }
 const waters = await listWaterBodies(db);
-const input = "mt-1 w-full rounded-md border px-3 py-2";
 ---
 
 <AppLayout title="Akweny">
-  <p class="mb-4 text-slate-600">
+  <p class="mb-5 max-w-prose text-lg">
     Sektor „od lądu” to kierunki wiatru (w stopniach, skąd wieje), przy których wiatr spycha od brzegu, np. 90–180.
     Zostaw puste dla jezior bez takiego ryzyka.
   </p>
-  {message && <p class="mb-4 rounded-md bg-sky-100 px-3 py-2 text-sky-900">{message}</p>}
-  <ul class="mb-6 space-y-3">
-    {waters.length === 0 && <li class="text-slate-500">Nie masz jeszcze akwenów. Dodaj pierwszy poniżej.</li>}
+  {message && (
+    <p class="border-ink mb-5 border-2 bg-white px-3 py-2 font-medium" role="status">
+      {message}
+    </p>
+  )}
+  <ul class="border-ink border-t-2">
+    {waters.length === 0 && <li class="text-lg">Nie masz jeszcze akwenów. Dodaj pierwszy poniżej.</li>}
     {waters.map((w) => (
-      <li class="rounded-xl bg-white p-4 shadow-sm">
-        <form method="POST" class="grid gap-3 sm:grid-cols-4">
-          <input type="hidden" name="id" value={w.id} />
-          <label class="sm:col-span-2">
-            <span class="text-xs text-slate-500">Nazwa</span>
-            <input name="name" value={w.name} required class:list={input} />
-          </label>
-          <label class="sm:col-span-2">
-            <span class="text-xs text-slate-500">Typ</span>
-            <select name="kind" class:list={input}>
-              <option value="lake" selected={w.kind === "lake"}>
-                Jezioro
-              </option>
-              <option value="sea" selected={w.kind === "sea"}>
-                Morze
-              </option>
-            </select>
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Szerokość</span>
-            <input name="latitude" type="number" step="any" value={w.latitude} class:list={input} />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Długość</span>
-            <input name="longitude" type="number" step="any" value={w.longitude} class:list={input} />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Od lądu: od °</span>
-            <input
-              name="offshore_from_deg"
-              type="number"
-              min="0"
-              max="359"
-              value={w.offshore_from_deg ?? ""}
-              class:list={input}
-            />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">do °</span>
-            <input
-              name="offshore_to_deg"
-              type="number"
-              min="0"
-              max="359"
-              value={w.offshore_to_deg ?? ""}
-              class:list={input}
-            />
-          </label>
-          <label>
-            <span class="text-xs text-slate-500">Próg od lądu °B</span>
-            <input
-              name="offshore_max_bft"
-              type="number"
-              min="0"
-              max="12"
-              value={w.offshore_max_bft}
-              class:list={input}
-            />
-          </label>
-          <div class="flex items-end gap-2 sm:col-span-3">
-            <button name="intent" value="update" class="rounded-md bg-sky-800 px-3 py-1.5 text-sm text-white">
-              Zapisz
-            </button>
-            <button
-              name="intent"
-              value="delete"
-              class="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700"
-            >
-              Usuń
-            </button>
-          </div>
-        </form>
+      <li class="border-ink/25 border-b">
+        <details class="group">
+          <summary class="flex min-h-16 cursor-pointer items-center gap-4 py-2 marker:content-none [&::-webkit-details-marker]:hidden">
+            <WindRose sector={toWaterBody(w).offshoreSector} small class="size-11 shrink-0" />
+            <span class="flex-1 leading-snug">
+              <strong class="water-name block text-lg font-normal">{w.name}</strong>
+              {w.kind === "sea" ? "morze" : "jezioro"}
+              {w.offshore_from_deg == null
+                ? ", bez sektora od lądu"
+                : `, ląd ${w.offshore_from_deg}–${w.offshore_to_deg ?? ""}°, próg ${w.offshore_max_bft}°B`}
+            </span>
+            <span class="text-wind font-semibold underline group-open:hidden">Zmień</span>
+            <span class="text-wind hidden font-semibold underline group-open:inline">Zwiń</span>
+          </summary>
+          <form method="POST" class="grid gap-4 pt-2 pb-6 sm:grid-cols-4">
+            <input type="hidden" name="id" value={w.id} />
+            <label class="sm:col-span-2">
+              <span class="text-sm">Nazwa</span>
+              <input name="name" value={w.name} required class="field" />
+            </label>
+            <label class="sm:col-span-2">
+              <span class="text-sm">Typ</span>
+              <select name="kind" class="field">
+                <option value="lake" selected={w.kind === "lake"}>
+                  Jezioro
+                </option>
+                <option value="sea" selected={w.kind === "sea"}>
+                  Morze
+                </option>
+              </select>
+            </label>
+            <label>
+              <span class="text-sm">Szerokość</span>
+              <input name="latitude" type="number" step="any" value={w.latitude} class="field" />
+            </label>
+            <label>
+              <span class="text-sm">Długość</span>
+              <input name="longitude" type="number" step="any" value={w.longitude} class="field" />
+            </label>
+            <label>
+              <span class="text-sm">Od lądu: od °</span>
+              <input
+                name="offshore_from_deg"
+                type="number"
+                min="0"
+                max="359"
+                value={w.offshore_from_deg ?? ""}
+                class="field"
+              />
+            </label>
+            <label>
+              <span class="text-sm">do °</span>
+              <input
+                name="offshore_to_deg"
+                type="number"
+                min="0"
+                max="359"
+                value={w.offshore_to_deg ?? ""}
+                class="field"
+              />
+            </label>
+            <label>
+              <span class="text-sm">Próg od lądu °B</span>
+              <input name="offshore_max_bft" type="number" min="0" max="12" value={w.offshore_max_bft} class="field" />
+            </label>
+            <div class="flex items-end gap-2 sm:col-span-3">
+              <button name="intent" value="update" class="btn">
+                Zapisz
+              </button>
+              <button name="intent" value="delete" class="btn-line border-stay text-stay">
+                Usuń
+              </button>
+            </div>
+          </form>
+        </details>
       </li>
     ))}
   </ul>
-  <h2 class="mb-2 text-lg font-semibold">Dodaj akwen</h2>
-  <form method="POST" class="grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2">
+  <h2 class="mt-10 mb-3 text-2xl font-bold">Dodaj akwen</h2>
+  <form method="POST" class="grid gap-4 max-w-2xl sm:grid-cols-2">
     <input type="hidden" name="intent" value="create" />
     <label>
       <span class="text-sm">Nazwa</span>
-      <input name="name" required placeholder="np. Zatoka Pucka" class:list={input} />
+      <input name="name" required placeholder="np. Zatoka Pucka" class="field" />
     </label>
     <label>
       <span class="text-sm">Typ</span>
-      <select name="kind" class:list={input}>
+      <select name="kind" class="field">
         <option value="lake">Jezioro</option>
         <option value="sea">Morze</option>
       </select>
     </label>
     <label>
       <span class="text-sm">Szerokość geogr.</span>
-      <input name="latitude" type="number" step="any" required placeholder="54.6942" class:list={input} />
+      <input name="latitude" type="number" step="any" required placeholder="54.6942" class="field" />
     </label>
     <label>
       <span class="text-sm">Długość geogr.</span>
-      <input name="longitude" type="number" step="any" required placeholder="18.4486" class:list={input} />
+      <input name="longitude" type="number" step="any" required placeholder="18.4486" class="field" />
     </label>
     <label>
       <span class="text-sm">Wiatr od lądu: od °</span>
-      <input name="offshore_from_deg" type="number" min="0" max="359" class:list={input} />
+      <input name="offshore_from_deg" type="number" min="0" max="359" class="field" />
     </label>
     <label>
       <span class="text-sm">do °</span>
-      <input name="offshore_to_deg" type="number" min="0" max="359" class:list={input} />
+      <input name="offshore_to_deg" type="number" min="0" max="359" class="field" />
     </label>
     <label>
       <span class="text-sm">Próg wiatru od lądu (°B)</span>
-      <input
-        name="offshore_max_bft"
-        type="number"
-        min="0"
-        max="12"
-        value={DEFAULT_OFFSHORE_MAX_BFT}
-        class:list={input}
-      />
+      <input name="offshore_max_bft" type="number" min="0" max="12" value={DEFAULT_OFFSHORE_MAX_BFT} class="field" />
     </label>
-    <button class="rounded-md bg-sky-800 px-4 py-2 font-medium text-white sm:col-span-2">Dodaj akwen</button>
+    <button class="btn sm:col-span-2">Dodaj akwen</button>
   </form>
 </AppLayout>

@@ -7,6 +7,10 @@ import { OPEN_METEO_BASE_URL } from "astro:env/server";
 import { verdictsForForecast } from "@/lib/verdict/verdict";
 import { knotsToBeaufort } from "@/lib/verdict/beaufort";
 import type { HourVerdict, Verdict } from "@/lib/verdict/types";
+import { describeChanges } from "@/lib/verdict/outlook";
+import WindRose from "@/components/outing/WindRose.astro";
+import WindChart from "@/components/outing/WindChart.astro";
+import VerdictMark from "@/components/outing/VerdictMark.astro";
 import { cn } from "@/lib/utils";
 
 const { user, db } = requireSession(Astro);
@@ -34,81 +38,129 @@ const LABEL: Record<Verdict, string> = {
   stay: "Zostajemy",
   "no-data": "Brak danych",
 };
-const ICON: Record<Verdict, string> = { go: "🟢", reef: "🟡", stay: "🔴", "no-data": "⚪" };
-const COLOR: Record<Verdict, string> = {
-  go: "bg-emerald-500 text-white",
-  reef: "bg-amber-400 text-slate-900",
-  stay: "bg-red-600 text-white",
-  "no-data": "bg-slate-300 text-slate-700",
+const TEXT: Record<Verdict, string> = {
+  go: "text-go",
+  reef: "text-ink",
+  stay: "text-stay",
+  "no-data": "text-unknown",
 };
 const hhmm = (t: string) => t.slice(11, 16);
-const fmt = (kn: number | null) => (kn == null ? "–" : `${Math.round(kn)} kn · ${knotsToBeaufort(kn)}°B`);
+const fmt = (kn: number | null) => (kn == null ? "–" : `${Math.round(kn)} kn (${knotsToBeaufort(kn)}°B)`);
+const groups = [
+  { label: "Morza", items: waters.filter((w) => w.kind === "sea") },
+  { label: "Jeziora", items: waters.filter((w) => w.kind === "lake") },
+].filter((g) => g.items.length > 0);
 ---
 
-<AppLayout title="Dziś na wodzie">
+<AppLayout title="Dziś na wodzie" hideTitle={Boolean(boat && water)}>
   {(!boat || !water) && (
-    <div class="rounded-xl bg-white p-6 shadow-sm">
-      <p class="mb-3">Żeby zobaczyć werdykt, dodaj co najmniej jedną łódź i jeden akwen.</p>
-      <div class="flex gap-2">
-        <a href="/boats" class="rounded-md bg-sky-800 px-3 py-2 text-white">
+    <>
+      <p class="mb-5 text-lg">Żeby zobaczyć werdykt, dodaj co najmniej jedną łódź i jeden akwen.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/boats" class="btn">
           Dodaj łódź
         </a>
-        <a href="/water-bodies" class="rounded-md border px-3 py-2">
+        <a href="/water-bodies" class="btn-line">
           Dodaj akwen
         </a>
       </div>
-    </div>
+    </>
   )}
   {boat && water && (
     <>
-      <form method="GET" class="mb-4 grid grid-cols-2 gap-3">
-        <select name="boat" class="rounded-md border bg-white px-3 py-2" onchange="this.form.submit()">
-          {boats.map((b) => (
-            <option value={b.id} selected={b.id === boat.id}>
-              ⛵ {b.name}
-            </option>
-          ))}
-        </select>
-        <select name="water" class="rounded-md border bg-white px-3 py-2" onchange="this.form.submit()">
-          {waters.map((w) => (
-            <option value={w.id} selected={w.id === water.id}>
-              🌊 {w.name}
-            </option>
-          ))}
-        </select>
+      <form method="GET" class="grid grid-cols-2 gap-4">
+        <label>
+          <span class="text-sm">Łódź</span>
+          <select name="boat" class="field bg-transparent px-0 font-semibold" onchange="this.form.submit()">
+            {boats.map((b) => (
+              <option value={b.id} selected={b.id === boat.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span class="text-sm">Akwen</span>
+          <select name="water" class="field water-name bg-transparent px-0" onchange="this.form.submit()">
+            {groups.map((g) => (
+              <optgroup label={g.label}>
+                {g.items.map((w) => (
+                  <option value={w.id} selected={w.id === water.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
         <noscript>
-          <button class="rounded-md border px-3 py-2">Pokaż</button>
+          <button class="btn">Pokaż</button>
         </noscript>
       </form>
-      <section
-        class:list={cn("mb-5 rounded-2xl p-6 shadow", now ? COLOR[now.verdict] : COLOR["no-data"])}
-        data-testid="verdict-card"
-      >
-        <p class="text-sm opacity-80">{now ? `Najbliższa godzina (${hhmm(now.time)})` : "Najbliższa godzina"}</p>
-        <p class="text-3xl font-bold" data-testid="verdict-label">
-          {now ? `${ICON[now.verdict]} ${LABEL[now.verdict]}` : `${ICON["no-data"]} ${LABEL["no-data"]}`}
-        </p>
-        <p class="mt-1">{now ? now.reason : "Nie udało się pobrać prognozy. Spróbuj za chwilę."}</p>
-      </section>
-      <h2 class="mb-2 font-semibold">Najbliższe 12 godzin</h2>
-      <ol class="grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {rows.map(({ v, h }) => (
-          <li class:list={cn("rounded-lg p-2 text-center text-xs", COLOR[v.verdict])} title={v.reason}>
-            <div class="font-semibold">{hhmm(v.time)}</div>
-            <div class="text-lg">{ICON[v.verdict]}</div>
-            <div>{fmt(h.windKnots)}</div>
-            <div class="opacity-80">porywy {fmt(h.gustKnots)}</div>
-            <div>
-              {h.directionDeg == null ? (
-                "–"
-              ) : (
-                <span style={`display:inline-block;transform:rotate(${h.directionDeg + 180}deg)`}>↑</span>
+      <div class="mt-5 md:flex md:items-center md:gap-12">
+        <WindRose
+          sector={toWaterBody(water).offshoreSector}
+          direction={hours.at(0)?.directionDeg}
+          class="mx-auto w-72 shrink-0 md:mx-0 md:w-[22rem]"
+        />
+        <section class="mt-3" data-testid="verdict-card">
+          <p>{now ? `Najbliższa godzina, ${hhmm(now.time)}` : "Najbliższa godzina"}</p>
+          <div class="mt-1 flex items-center gap-4">
+            <VerdictMark
+              verdict={now?.verdict ?? "no-data"}
+              class="size-14 shrink-0 md:size-20 [&>svg]:max-h-none [&>svg]:max-w-none"
+            />
+            <h1
+              class:list={cn(
+                "text-[2.6rem] leading-none font-extrabold tracking-tight md:text-7xl",
+                TEXT[now?.verdict ?? "no-data"],
               )}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <p class="mt-4 text-xs text-slate-500">
+              data-testid="verdict-label"
+            >
+              {LABEL[now?.verdict ?? "no-data"]}
+            </h1>
+          </div>
+          <p class="mt-3 text-lg">{now ? now.reason : "Nie udało się pobrać prognozy. Spróbuj za chwilę."}</p>
+          <p class="text-lg font-semibold">{describeChanges(verdicts)}</p>
+        </section>
+      </div>
+      {now && (
+        <section class="mt-8">
+          <h2 class="mb-3 text-xl font-bold">Najbliższe 12 godzin</h2>
+          <WindChart hours={hours} verdicts={verdicts} maxGustBft={profile.max_gust_bft} />
+          <ol class="border-ink mt-6 border-t-2 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-6 md:gap-x-12">
+            {rows.map(({ v, h }) => (
+              <li class="border-ink/25 grid grid-cols-[3.25rem_2.5rem_1fr_1.75rem] items-center gap-x-3 border-b py-2.5">
+                <span class="text-lg font-bold">{hhmm(v.time)}</span>
+                <VerdictMark verdict={v.verdict} class="size-10" />
+                <span class="leading-snug">
+                  <strong class="block">{LABEL[v.verdict]}</strong>
+                  <span class="block">
+                    wiatr {fmt(h.windKnots)}, porywy {fmt(h.gustKnots)}
+                  </span>
+                  {v.verdict !== "go" && <span class="text-ink-soft block text-sm">{v.reason}</span>}
+                </span>
+                {h.directionDeg == null ? (
+                  <span>–</span>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-7"
+                    role="img"
+                    aria-label={`wiatr z ${Math.round(h.directionDeg)}°`}
+                  >
+                    <g transform={`rotate(${h.directionDeg} 12 12)`} class="fill-wind">
+                      <rect x="10.8" y="2" width="2.4" height="13" />
+                      <path d="M6.5 13h11L12 22Z" />
+                    </g>
+                  </svg>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <p class="text-ink-soft mt-6 text-xs">
         Godziny w czasie lokalnym akwenu. Werdykt wspiera decyzję skippera i jej nie zastępuje. {OPEN_METEO_ATTRIBUTION}
         .
       </p>

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/libre-franklin/wght.css";
+@import "@fontsource/libre-caslon-text/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -110,8 +112,38 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-@utility bg-cosmic {
-  background-image: linear-gradient(to bottom, #0a0e1a, #0f1529, #0a0e1a);
+/* Compass-rose theme: chart water, chart land, ink, and magenta for wind, as on nautical charts. */
+@theme {
+  --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
+  --font-water: "Libre Caslon Text", Georgia, serif;
+  --color-sea: #dcebf1;
+  --color-sea-deep: #8fb4c7;
+  --color-land: #f0d795;
+  --color-ink: #14304a;
+  --color-ink-soft: #34516a;
+  --color-wind: #a3196f;
+  --color-go: #1c7f74;
+  --color-reef: #f3b72f;
+  --color-stay: #9e2018;
+  --color-unknown: #5b6b78;
+}
+
+/* Names of waters are set in italics, the convention of nautical charts. */
+@utility water-name {
+  font-family: var(--font-water);
+  font-style: italic;
+}
+
+@utility field {
+  @apply border-ink text-ink placeholder:text-ink-soft/70 focus-visible:outline-wind mt-1 min-h-11 w-full rounded-none border-0 border-b-2 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2;
+}
+
+@utility btn {
+  @apply bg-ink hover:bg-ink-soft focus-visible:outline-wind inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2;
+}
+
+@utility btn-line {
+  @apply border-ink text-ink focus-visible:outline-wind inline-flex min-h-11 cursor-pointer items-center justify-center border-2 bg-transparent px-5 py-2 font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2;
 }
 
 @layer base {
@@ -119,6 +151,6 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-sea text-ink;
   }
 }

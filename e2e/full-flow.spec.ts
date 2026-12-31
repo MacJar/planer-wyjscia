@@ -40,6 +40,7 @@ test("profile, boat and water body drive the verdict; edits and deletion take ef
 
   await page.goto("/water-bodies");
   const saved = page.locator("ul > li").first();
+  await saved.getByText("Zmień").click();
   await saved.getByLabel("Od lądu: od °").fill("225");
   await saved.getByLabel("do °", { exact: true }).fill("315");
   await saved.getByLabel("Próg od lądu °B").fill("2");
@@ -51,6 +52,7 @@ test("profile, boat and water body drive the verdict; edits and deletion take ef
   await expect(page.getByTestId("verdict-card")).toContainText("Wiatr od lądu");
 
   await page.goto("/boats");
+  await page.getByText("Zmień").click();
   await page.getByRole("button", { name: "Usuń" }).click();
   await expect(page.getByText("Usunięto łódź.")).toBeVisible();
   await page.goto("/dashboard");
