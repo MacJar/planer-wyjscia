@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from "vitest";
+import { buildForecastUrl, fetchForecast, parseForecast } from "./openMeteo";
+
+const sample = {
+  hourly: {
+    time: ["2027-01-05T10:00", "2027-01-05T11:00"],
+    wind_speed_10m: [8.2, null],
+    wind_gusts_10m: [14.1, 15],
+    wind_direction_10m: [250, 260],
+  },
+};
+
+describe("openMeteo client", () => {
+  it("requests knots and the three wind fields", () => {
+    const url = buildForecastUrl(54.4, 18.6);
+    expect(url).toContain("wind_speed_unit=kn");
+    expect(url).toContain("wind_gusts_10m");
+    expect(url).toContain("forecast_hours=12");
+  });
+
+  it("keeps missing values as null", () => {
+    const hours = parseForecast(sample);
+    expect(hours[0]).toEqual({ time: "2027-01-05T10:00", windKnots: 8.2, gustKnots: 14.1, directionDeg: 250 });
+    expect(hours[1].windKnots).toBeNull();
+  });
+
+  it("returns an empty list when the request fails", async () => {
+    const failing = vi.fn().mockRejectedValue(new Error("offline"));
+    expect(await fetchForecast(1, 2, 12, failing as unknown as typeof fetch)).toEqual([]);
+  });
+});
