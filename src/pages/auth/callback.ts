@@ -9,6 +9,8 @@ export const GET: APIRoute = async (context) => {
   const params = context.url.searchParams;
   const code = params.get("code");
   if (!code) {
+    // The link works once. Opened again by a sailor who is already in, it is not an error.
+    if (context.locals.user) return context.redirect("/dashboard");
     const message = authErrorMessage({ code: params.get("error_code") });
     return context.redirect(`/auth/signin?error=${encodeURIComponent(message)}`);
   }

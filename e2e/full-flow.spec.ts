@@ -71,3 +71,9 @@ test("a sailor does not see another sailor's boats", async ({ browser }) => {
   await second.goto("/boats");
   await expect(second.getByText("Nie masz jeszcze łodzi.")).toBeVisible();
 });
+
+test("a used confirmation link takes a signed-in sailor to the dashboard, not to an error", async ({ page }) => {
+  await signUpAndIn(page, "link");
+  await page.goto("/auth/callback?error=access_denied&error_code=otp_expired");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
