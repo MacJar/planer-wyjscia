@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderComment } from "../src/comment.ts";
 import { buildPrompt, MAX_DIFF_CHARS } from "../src/prompt.ts";
-import { failIfCut } from "../src/reviewer.ts";
+import { failIfCut, parseReview } from "../src/reviewer.ts";
 import { REVIEW_SCHEMA } from "../src/review-schema.ts";
 
 const review = {
@@ -41,4 +41,10 @@ test("a cut diff never passes, a full one keeps the agent's verdict", () => {
   const passed = { ...review, verdict: "pass" as const };
   assert.equal(failIfCut(passed, "x".repeat(MAX_DIFF_CHARS + 1)).verdict, "fail");
   assert.equal(failIfCut(passed, "x".repeat(MAX_DIFF_CHARS)).verdict, "pass");
+});
+
+test("a score outside 1-10 is an error, not a review", () => {
+  assert.equal(parseReview(review).verdict, "fail");
+  assert.throws(() => parseReview({ ...review, complexity: 0 }), /skalą/);
+  assert.throws(() => parseReview({ ...review, complexity: 99 }), /skalą/);
 });

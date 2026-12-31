@@ -14,20 +14,22 @@ permissions:
   issues: write # labels live on the issues API
 
 concurrency:
-  # An unrelated label gets its own group, so it cannot cancel a review in progress.
-  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ai-cr:review' && github.run_id || 'main' }}
+  group: ai-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   review:
     name: AI review
-    # Pull requests from forks get no secrets, so the agent cannot run there.
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review')
+    # No job-level `if`: GitHub counts a skipped job as passed, which would open the gate. Any label re-runs the review.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Forks get no secrets, so the agent cannot run there. Fail instead of skipping.
+      - if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "The agent does not review pull requests from forks."
+          exit 1
+
       # The reviewer comes from the base branch, so a pull request cannot rewrite its own judge.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

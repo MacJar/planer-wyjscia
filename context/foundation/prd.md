@@ -134,5 +134,6 @@ Logowanie adresem e-mail i hasłem; płaski model ról — każdy zalogowany że
 2. ~~Jaki jest domyślny próg wiatru od lądu dla akwenu typu morze?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: 4°B, edytowalny per akwen.
 3. ~~Czy limit wiatru łodzi obejmuje porywy?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: nie, limit łodzi dotyczy tylko średniego wiatru; porywy ocenia próg żeglarza.
 4. ~~Czy reguła „porywy ponad 50% silniejsze od wiatru” działa przy bardzo słabym wietrze?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: tak, przy każdym wietrze, także przy ciszy.
+5. ~~Co z akwenem typu morze bez sektora „od lądu”?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: bez zmian. Reguła wiatru od lądu działa tylko tam, gdzie żeglarz podał sektor; odpowiada za to on.
 
-5. **Cross-check status: passed** — wszystkie pytania domenowe rozstrzygnięte 2026-12-31. Owner: user.
+6. **Cross-check status: passed** — wszystkie pytania domenowe rozstrzygnięte 2026-12-31. Owner: user.

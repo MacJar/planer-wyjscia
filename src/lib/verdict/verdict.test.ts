@@ -97,6 +97,11 @@ describe("verdictForHour", () => {
     expect(v.reason).toContain("od lądu");
   });
 
+  it("a sea without an offshore sector is not checked for offshore wind (PRD decision 2026-12-31)", () => {
+    const openSea: WaterBody = { kind: "sea", offshoreSector: null, offshoreMaxBft: 4 };
+    expect(verdictForHour(h(18, 20, 135), DEFAULT_THRESHOLDS.advanced, reefable, openSea).verdict).toBe("go");
+  });
+
   it("offshore rule ignores wind from outside the sector", () => {
     expect(verdictForHour(h(18, 20, 300), DEFAULT_THRESHOLDS.advanced, reefable, sea).verdict).toBe("go");
   });

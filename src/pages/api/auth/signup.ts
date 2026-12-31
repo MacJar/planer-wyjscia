@@ -1,11 +1,14 @@
 import type { APIRoute } from "astro";
 import { createClient } from "@/lib/supabase";
 import { authErrorMessage } from "@/lib/services/authErrors";
+import { credentialsSchema, formToObject } from "@/lib/services/forms";
 
 export const POST: APIRoute = async (context) => {
-  const form = await context.request.formData();
-  const email = form.get("email") as string;
-  const password = form.get("password") as string;
+  const parsed = credentialsSchema.safeParse(formToObject(await context.request.formData()));
+  if (!parsed.success) {
+    return context.redirect(`/auth/signup?error=${encodeURIComponent("Podaj poprawny adres e-mail i hasło.")}`);
+  }
+  const { email, password } = parsed.data;
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {

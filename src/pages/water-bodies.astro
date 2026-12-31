@@ -79,11 +79,11 @@ const waters = await listWaterBodies(db);
             </label>
             <label>
               <span class="text-sm">Szerokość</span>
-              <input name="latitude" type="number" step="any" value={w.latitude} class="field" />
+              <input name="latitude" type="number" step="any" required value={w.latitude} class="field" />
             </label>
             <label>
               <span class="text-sm">Długość</span>
-              <input name="longitude" type="number" step="any" value={w.longitude} class="field" />
+              <input name="longitude" type="number" step="any" required value={w.longitude} class="field" />
             </label>
             <label>
               <span class="text-sm">Od lądu: od °</span>
