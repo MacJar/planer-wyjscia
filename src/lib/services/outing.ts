@@ -26,7 +26,12 @@ interface SailorChoices {
 
 export type Outing = SailorChoices &
   /** The sailor has no boat or no water body yet. */
-  ({ status: "incomplete" } | { status: "assessed"; boat: BoatRow; water: WaterRow; assessment: OutingAssessment });
+  (
+    | { status: "incomplete" }
+    /** The address names a boat or water body the sailor does not have, e.g. an old link. */
+    | { status: "unknown-selection"; missing: "boat" | "water" }
+    | { status: "assessed"; boat: BoatRow; water: WaterRow; assessment: OutingAssessment }
+  );
 
 /** `db` must carry the sailor's session: boats and water bodies are filtered by RLS alone. */
 export async function loadOuting(
@@ -37,9 +42,12 @@ export async function loadOuting(
 ): Promise<Outing> {
   const [profile, boats, waters] = await Promise.all([getProfile(db, userId), listBoats(db), listWaterBodies(db)]);
   const choices = { profile, boats, waters };
-  const boat = boats.find((b) => b.id === boatId) ?? boats.at(0);
-  const water = waters.find((w) => w.id === waterId) ?? waters.at(0);
-  if (!boat || !water) return { ...choices, status: "incomplete" };
+  if (boats.length === 0 || waters.length === 0) return { ...choices, status: "incomplete" };
+  const boat = pick(boats, boatId);
+  const water = pick(waters, waterId);
+  // Never answer for another boat or water body than the one asked about.
+  if (!boat) return { ...choices, status: "unknown-selection", missing: "boat" };
+  if (!water) return { ...choices, status: "unknown-selection", missing: "water" };
 
   const forecast = await forecastFor(water.latitude, water.longitude);
   const assessment = assessOuting({
@@ -50,3 +58,6 @@ export async function loadOuting(
   });
   return { ...choices, status: "assessed", boat, water, assessment };
 }
+
+const pick = <T extends { id: string }>(items: T[], id: string | null) =>
+  id == null ? items.at(0) : items.find((item) => item.id === id);

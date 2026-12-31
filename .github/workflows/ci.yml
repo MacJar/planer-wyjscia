@@ -51,7 +51,7 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.122.0 # pinned: resolving "latest" hits the GitHub rate limit
       - run: npm ci
       - name: Start local Supabase
         run: |
