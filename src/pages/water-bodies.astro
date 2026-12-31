@@ -1,0 +1,160 @@
+---
+import AppLayout from "@/layouts/AppLayout.astro";
+import { requireSession } from "@/lib/services/session";
+import { listWaterBodies } from "@/lib/services/sailing";
+import { field, formToObject, waterSchema } from "@/lib/services/forms";
+import { DEFAULT_OFFSHORE_MAX_BFT } from "@/lib/verdict/types";
+
+const { db } = requireSession(Astro);
+let message = "";
+if (Astro.request.method === "POST") {
+  const fd = await Astro.request.formData();
+  const intent = fd.get("intent");
+  const id = field(fd, "id");
+  if (intent === "delete") {
+    const { error } = await db.from("water_bodies").delete().eq("id", id);
+    message = error ? "Nie udało się usunąć akwenu." : "Usunięto akwen.";
+  } else {
+    const parsed = waterSchema.safeParse(formToObject(fd));
+    if (!parsed.success) message = parsed.error.issues[0]?.message ?? "Sprawdź dane akwenu.";
+    else {
+      const { error } =
+        intent === "update"
+          ? await db.from("water_bodies").update(parsed.data).eq("id", id)
+          : await db.from("water_bodies").insert(parsed.data);
+      message = error ? "Nie udało się zapisać akwenu." : "Zapisano akwen.";
+    }
+  }
+}
+const waters = await listWaterBodies(db);
+const input = "mt-1 w-full rounded-md border px-3 py-2";
+---
+
+<AppLayout title="Akweny">
+  <p class="mb-4 text-slate-600">
+    Sektor „od lądu” to kierunki wiatru (w stopniach, skąd wieje), przy których wiatr spycha od brzegu, np. 90–180.
+    Zostaw puste dla jezior bez takiego ryzyka.
+  </p>
+  {message && <p class="mb-4 rounded-md bg-sky-100 px-3 py-2 text-sky-900">{message}</p>}
+  <ul class="mb-6 space-y-3">
+    {waters.length === 0 && <li class="text-slate-500">Nie masz jeszcze akwenów. Dodaj pierwszy poniżej.</li>}
+    {waters.map((w) => (
+      <li class="rounded-xl bg-white p-4 shadow-sm">
+        <form method="POST" class="grid gap-3 sm:grid-cols-4">
+          <input type="hidden" name="id" value={w.id} />
+          <label class="sm:col-span-2">
+            <span class="text-xs text-slate-500">Nazwa</span>
+            <input name="name" value={w.name} required class:list={input} />
+          </label>
+          <label class="sm:col-span-2">
+            <span class="text-xs text-slate-500">Typ</span>
+            <select name="kind" class:list={input}>
+              <option value="lake" selected={w.kind === "lake"}>
+                Jezioro
+              </option>
+              <option value="sea" selected={w.kind === "sea"}>
+                Morze
+              </option>
+            </select>
+          </label>
+          <label>
+            <span class="text-xs text-slate-500">Szerokość</span>
+            <input name="latitude" type="number" step="0.0001" value={w.latitude} class:list={input} />
+          </label>
+          <label>
+            <span class="text-xs text-slate-500">Długość</span>
+            <input name="longitude" type="number" step="0.0001" value={w.longitude} class:list={input} />
+          </label>
+          <label>
+            <span class="text-xs text-slate-500">Od lądu: od °</span>
+            <input
+              name="offshore_from_deg"
+              type="number"
+              min="0"
+              max="359"
+              value={w.offshore_from_deg ?? ""}
+              class:list={input}
+            />
+          </label>
+          <label>
+            <span class="text-xs text-slate-500">do °</span>
+            <input
+              name="offshore_to_deg"
+              type="number"
+              min="0"
+              max="359"
+              value={w.offshore_to_deg ?? ""}
+              class:list={input}
+            />
+          </label>
+          <label>
+            <span class="text-xs text-slate-500">Próg od lądu °B</span>
+            <input
+              name="offshore_max_bft"
+              type="number"
+              min="0"
+              max="12"
+              value={w.offshore_max_bft}
+              class:list={input}
+            />
+          </label>
+          <div class="flex items-end gap-2 sm:col-span-3">
+            <button name="intent" value="update" class="rounded-md bg-sky-800 px-3 py-1.5 text-sm text-white">
+              Zapisz
+            </button>
+            <button
+              name="intent"
+              value="delete"
+              class="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700"
+            >
+              Usuń
+            </button>
+          </div>
+        </form>
+      </li>
+    ))}
+  </ul>
+  <h2 class="mb-2 text-lg font-semibold">Dodaj akwen</h2>
+  <form method="POST" class="grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2">
+    <input type="hidden" name="intent" value="create" />
+    <label>
+      <span class="text-sm">Nazwa</span>
+      <input name="name" required placeholder="np. Zatoka Pucka" class:list={input} />
+    </label>
+    <label>
+      <span class="text-sm">Typ</span>
+      <select name="kind" class:list={input}>
+        <option value="lake">Jezioro</option>
+        <option value="sea">Morze</option>
+      </select>
+    </label>
+    <label>
+      <span class="text-sm">Szerokość geogr.</span>
+      <input name="latitude" type="number" step="0.0001" required placeholder="54.6942" class:list={input} />
+    </label>
+    <label>
+      <span class="text-sm">Długość geogr.</span>
+      <input name="longitude" type="number" step="0.0001" required placeholder="18.4486" class:list={input} />
+    </label>
+    <label>
+      <span class="text-sm">Wiatr od lądu: od °</span>
+      <input name="offshore_from_deg" type="number" min="0" max="359" class:list={input} />
+    </label>
+    <label>
+      <span class="text-sm">do °</span>
+      <input name="offshore_to_deg" type="number" min="0" max="359" class:list={input} />
+    </label>
+    <label>
+      <span class="text-sm">Próg wiatru od lądu (°B)</span>
+      <input
+        name="offshore_max_bft"
+        type="number"
+        min="0"
+        max="12"
+        value={DEFAULT_OFFSHORE_MAX_BFT}
+        class:list={input}
+      />
+    </label>
+    <button class="rounded-md bg-sky-800 px-4 py-2 font-medium text-white sm:col-span-2">Dodaj akwen</button>
+  </form>
+</AppLayout>

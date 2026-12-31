@@ -1,27 +1,109 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppLayout from "@/layouts/AppLayout.astro";
+import { requireSession } from "@/lib/services/session";
+import { getProfile, listBoats, listWaterBodies, toBoat, toThresholds, toWaterBody } from "@/lib/services/sailing";
+import { fetchForecast, OPEN_METEO_ATTRIBUTION } from "@/lib/forecast/openMeteo";
+import { verdictsForForecast } from "@/lib/verdict/verdict";
+import { knotsToBeaufort } from "@/lib/verdict/beaufort";
+import type { HourVerdict, Verdict } from "@/lib/verdict/types";
+import { cn } from "@/lib/utils";
 
-const { user } = Astro.locals;
+const { user, db } = requireSession(Astro);
+const [profile, boats, waters] = await Promise.all([getProfile(db, user.id), listBoats(db), listWaterBodies(db)]);
+const boat = boats.find((b) => b.id === Astro.url.searchParams.get("boat")) ?? boats.at(0);
+const water = waters.find((w) => w.id === Astro.url.searchParams.get("water")) ?? waters.at(0);
+
+let hours: Awaited<ReturnType<typeof fetchForecast>> = [];
+let verdicts: HourVerdict[] = [];
+if (boat && water) {
+  hours = await fetchForecast(water.latitude, water.longitude, 12);
+  verdicts = verdictsForForecast(hours, toThresholds(profile), toBoat(boat), toWaterBody(water));
+}
+const now = verdicts.at(0);
+const rows = verdicts.map((v, i) => ({ v, h: hours[i] }));
+const LABEL: Record<Verdict, string> = {
+  go: "Płyniemy",
+  reef: "Płyniemy z refem",
+  stay: "Zostajemy",
+  "no-data": "Brak danych",
+};
+const ICON: Record<Verdict, string> = { go: "🟢", reef: "🟡", stay: "🔴", "no-data": "⚪" };
+const COLOR: Record<Verdict, string> = {
+  go: "bg-emerald-500 text-white",
+  reef: "bg-amber-400 text-slate-900",
+  stay: "bg-red-600 text-white",
+  "no-data": "bg-slate-300 text-slate-700",
+};
+const hhmm = (t: string) => t.slice(11, 16);
+const fmt = (kn: number | null) => (kn == null ? "–" : `${Math.round(kn)} kn · ${knotsToBeaufort(kn)}°B`);
 ---
 
-<Layout title="Dashboard">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Dashboard
-      </h1>
-      <p class="text-blue-100/80">
-        Welcome, <span class="font-semibold text-white">{user?.email}</span>
-      </p>
-      <p class="mt-2 text-sm text-blue-100/50">This page is only for authenticated users.</p>
-      <form method="POST" action="/api/auth/signout" class="mt-6">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-        >
-          Sign out
-        </button>
-      </form>
+<AppLayout title="Dziś na wodzie">
+  {(!boat || !water) && (
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <p class="mb-3">Żeby zobaczyć werdykt, dodaj co najmniej jedną łódź i jeden akwen.</p>
+      <div class="flex gap-2">
+        <a href="/boats" class="rounded-md bg-sky-800 px-3 py-2 text-white">
+          Dodaj łódź
+        </a>
+        <a href="/water-bodies" class="rounded-md border px-3 py-2">
+          Dodaj akwen
+        </a>
+      </div>
     </div>
-  </div>
-</Layout>
+  )}
+  {boat && water && (
+    <>
+      <form method="GET" class="mb-4 grid grid-cols-2 gap-3">
+        <select name="boat" class="rounded-md border bg-white px-3 py-2" onchange="this.form.submit()">
+          {boats.map((b) => (
+            <option value={b.id} selected={b.id === boat.id}>
+              ⛵ {b.name}
+            </option>
+          ))}
+        </select>
+        <select name="water" class="rounded-md border bg-white px-3 py-2" onchange="this.form.submit()">
+          {waters.map((w) => (
+            <option value={w.id} selected={w.id === water.id}>
+              🌊 {w.name}
+            </option>
+          ))}
+        </select>
+        <noscript>
+          <button class="rounded-md border px-3 py-2">Pokaż</button>
+        </noscript>
+      </form>
+      <section
+        class:list={cn("mb-5 rounded-2xl p-6 shadow", now ? COLOR[now.verdict] : COLOR["no-data"])}
+        data-testid="verdict-card"
+      >
+        <p class="text-sm opacity-80">{now ? `Najbliższa godzina (${hhmm(now.time)})` : "Najbliższa godzina"}</p>
+        <p class="text-3xl font-bold" data-testid="verdict-label">
+          {now ? `${ICON[now.verdict]} ${LABEL[now.verdict]}` : `${ICON["no-data"]} ${LABEL["no-data"]}`}
+        </p>
+        <p class="mt-1">{now ? now.reason : "Nie udało się pobrać prognozy. Spróbuj za chwilę."}</p>
+      </section>
+      <h2 class="mb-2 font-semibold">Najbliższe 12 godzin</h2>
+      <ol class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {rows.map(({ v, h }) => (
+          <li class:list={cn("rounded-lg p-2 text-center text-xs", COLOR[v.verdict])} title={v.reason}>
+            <div class="font-semibold">{hhmm(v.time)}</div>
+            <div class="text-lg">{ICON[v.verdict]}</div>
+            <div>{fmt(h.windKnots)}</div>
+            <div class="opacity-80">porywy {fmt(h.gustKnots)}</div>
+            <div>
+              {h.directionDeg == null ? (
+                "–"
+              ) : (
+                <span style={`display:inline-block;transform:rotate(${h.directionDeg + 180}deg)`}>↑</span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-4 text-xs text-slate-500">
+        Werdykt wspiera decyzję skippera i jej nie zastępuje. {OPEN_METEO_ATTRIBUTION}.
+      </p>
+    </>
+  )}
+</AppLayout>
