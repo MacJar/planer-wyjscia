@@ -4,7 +4,7 @@ import http from "node:http";
 
 const port = Number(process.env.STUB_PORT ?? 4599);
 http
-  .createServer((req, res) => {
+  .createServer((_req, res) => {
     const start = Date.UTC(2027, 0, 5, 10);
     const time = Array.from({ length: 12 }, (_, i) => new Date(start + i * 3600e3).toISOString().slice(0, 16));
     res.writeHead(200, { "Content-Type": "application/json" });
