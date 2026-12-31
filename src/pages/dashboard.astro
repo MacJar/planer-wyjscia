@@ -105,15 +105,21 @@ const groups = [
         />
         <section class="mt-3" data-testid="verdict-card">
           <p>{now ? `Najbliższa godzina, ${hhmm(now.time)}` : "Najbliższa godzina"}</p>
-          <h1
-            class:list={cn(
-              "text-5xl leading-none font-extrabold tracking-tight md:text-7xl",
-              TEXT[now?.verdict ?? "no-data"],
-            )}
-            data-testid="verdict-label"
-          >
-            {LABEL[now?.verdict ?? "no-data"]}
-          </h1>
+          <div class="mt-1 flex items-center gap-4">
+            <VerdictMark
+              verdict={now?.verdict ?? "no-data"}
+              class="size-14 shrink-0 md:size-20 [&>svg]:max-h-none [&>svg]:max-w-none"
+            />
+            <h1
+              class:list={cn(
+                "text-[2.6rem] leading-none font-extrabold tracking-tight md:text-7xl",
+                TEXT[now?.verdict ?? "no-data"],
+              )}
+              data-testid="verdict-label"
+            >
+              {LABEL[now?.verdict ?? "no-data"]}
+            </h1>
+          </div>
           <p class="mt-3 text-lg">{now ? now.reason : "Nie udało się pobrać prognozy. Spróbuj za chwilę."}</p>
           <p class="text-lg font-semibold">{describeChanges(verdicts)}</p>
         </section>

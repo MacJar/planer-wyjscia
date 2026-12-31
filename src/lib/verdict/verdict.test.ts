@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { knotsToBeaufort } from "./beaufort";
+import { knotsAbove, knotsToBeaufort } from "./beaufort";
 import { isInSector, verdictForHour } from "./verdict";
 import type { Boat, ForecastHour, WaterBody } from "./types";
 import { DEFAULT_THRESHOLDS } from "./types";
@@ -28,6 +28,18 @@ describe("knotsToBeaufort", () => {
     [70, 12],
   ])("%s kn → %s°B", (kn, bft) => {
     expect(knotsToBeaufort(kn)).toBe(bft);
+  });
+});
+
+describe("knotsAbove", () => {
+  it.each([0, 3, 4, 5, 11])("%s°B ends exactly where the next number begins", (bft) => {
+    const knots = knotsAbove(bft) ?? NaN;
+    expect(knotsToBeaufort(knots)).toBe(bft + 1);
+    expect(knotsToBeaufort(knots - 0.01)).toBe(bft);
+  });
+
+  it("has no upper end at 12°B", () => {
+    expect(knotsAbove(12)).toBeNull();
   });
 });
 

@@ -14,8 +14,11 @@ export function describeChanges(verdicts: HourVerdict[]): string {
   if (verdicts.length < 2) return "";
   const changes = verdicts.filter((v, i) => i > 0 && v.verdict !== verdicts[i - 1].verdict);
   if (changes.length === 0) return `Bez zmian do ${clock(verdicts[verdicts.length - 1].time)}.`;
-  const shown = changes.slice(0, 2).map((v) => `od ${clock(v.time)} ${FROM_THEN[v.verdict]}`);
+  // The first "stay" is always named, however late it comes: it must not hide behind "further changes".
+  const firstStay = changes.find((v) => v.verdict === "stay");
+  const named = changes.filter((v, i) => i < 2 || v === firstStay);
+  const shown = named.map((v) => `od ${clock(v.time)} ${FROM_THEN[v.verdict]}`);
   const sentence = shown.join(", ");
-  const more = changes.length > shown.length ? ", potem kolejne zmiany" : "";
+  const more = changes.length > shown.length ? ", z kolejnymi zmianami po drodze" : "";
   return `${sentence[0].toUpperCase()}${sentence.slice(1)}${more}.`;
 }

@@ -8,10 +8,12 @@ interface Props {
   direction?: number | null;
   /** Without letters and ticks, for lists. */
   small?: boolean;
+  /** An illustration, not a forecast: hidden from screen readers. */
+  decorative?: boolean;
   class?: string;
 }
 
-const { sector, direction = null, small = false, class: className } = Astro.props;
+const { sector, direction = null, small = false, decorative = small, class: className } = Astro.props;
 const R = 122;
 const span = sector ? sectorSpan(sector) : 0;
 const middle = sector ? sector[0] + span / 2 : 0;
@@ -31,9 +33,9 @@ const box = small ? "-128 -128 256 256" : "-155 -155 310 310";
 <svg
   viewBox={box}
   class:list={className}
-  role={small ? undefined : "img"}
-  aria-label={small ? undefined : label}
-  aria-hidden={small ? "true" : undefined}
+  role={decorative ? undefined : "img"}
+  aria-label={decorative ? undefined : label}
+  aria-hidden={decorative ? "true" : undefined}
 >
   <circle r={R} fill="#fff"></circle>
   {sector && span > 0 && <path d={sectorPath(sector, R)} class="fill-land" />}

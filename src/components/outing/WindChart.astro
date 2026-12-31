@@ -20,6 +20,9 @@ const percent = (knots: number | null) => `${((knots ?? 0) / top) * 100}%`;
   <div class="relative flex h-40 items-end gap-1 sm:gap-2">
     {hours.map((h) => (
       <div class="relative h-full flex-1">
+        {(h.windKnots == null || h.gustKnots == null) && (
+          <div class="border-unknown absolute inset-0 border-2 border-dashed" />
+        )}
         <div class="bg-sea-deep absolute inset-x-0 bottom-0" style={`height:${percent(h.gustKnots)}`} />
         <div class="bg-ink absolute inset-x-0 bottom-0" style={`height:${percent(h.windKnots)}`} />
       </div>
