@@ -13,6 +13,7 @@
 - Repo map: `context/map/repo-map.md`; model-vs-code gaps: `context/domain/01-domain-distillation.md`.
 - Product docs: @context/foundation/prd.md (business rule in `## Business Logic`), stack: @context/foundation/tech-stack.md.
 - Verdict engine: `src/lib/verdict/` — pure TypeScript, no imports from Astro, React or Supabase.
+- Outing assessment: `src/lib/outing/` turns sailor, boat, water body and forecast into 12 verdicts; `src/lib/services/outing.ts` loads the inputs. Pages only draw the result.
 - Forecast client: `src/lib/forecast/` — the only place that talks to Open-Meteo (`wind_speed_10m`, `wind_gusts_10m`, `wind_direction_10m`, 12 hours).
 - Sailors, boats, water bodies: Supabase tables, migrations in `supabase/migrations/`.
 

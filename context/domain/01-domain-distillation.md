@@ -63,6 +63,8 @@ commit: 7992769
 
 **Zamknięte tego samego dnia (PR #4):** błąd odczytu profilu dawał progi domyślne, a wiatr 0 kn wyłączał porywistość. PRD doprecyzowano: limit łodzi nie obejmuje porywów.
 
+**Zamknięte refaktorem oceny wyjścia (PR #15-#17):** T-10 ma nazwę w kodzie, a D-01, D-03, R-01 i R-02 są egzekwowane w `src/lib/outing/outing.ts` i `src/lib/services/outing.ts`. Tabele powyżej opisują stan sprzed zmiany.
+
 ## 5. Ranking
 
 1. **Ocena wyjścia (R-01, R-02, D-01, D-03)** — rdzeń produktu, a pojęcie nie ma nawet nazwy w kodzie. _Gotowe, gdy:_ test z prognozą na 5 godzin daje 7 godzin „brak danych", a `rg "fetchForecast|verdictsForForecast" src/pages` nic nie zwraca.

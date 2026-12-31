@@ -1,6 +1,6 @@
 # Raport architektoniczny: Planer wyjścia na wodę
 
-Moduł 4, ścieżka 10xArchitect. Maciej Jarlaczyński, 2026-12-31. Stan kodu: commit `7992769`.
+Moduł 4, ścieżka 10xArchitect. Maciej Jarlaczyński, 2026-12-31. Sekcje 2, 3 i 5 opisują kod sprzed refaktoru (commit `7992769`).
 
 ## 1. Opisane projekty
 
@@ -42,7 +42,7 @@ ast-grep obalił też założenie, że do bazy sięga tylko serwis: 7 z 10 dost�
 | 3    | przełączenie ekranu bez zmiany zachowania     | auto: te same e2e; ręcznie: ekran na telefonie |
 | 4    | poprawka niepełnej prognozy i nieznanej łodzi | auto: testy jednostkowe; ręcznie: stary link   |
 
-Plan jest gotowy, implementacja nie ruszyła.
+**Wykonane 2026-12-31** w PR #14-#17, po jednym na fazę. Ekran nie woła już prognozy ani silnika, a testy e2e z fazy 1 przeszły przełączenie bez zmian. Zostały ręczne sprawdzenia na telefonie i ze starym linkiem.
 
 ## 5. Domena wg DDD (L5)
 
@@ -51,12 +51,17 @@ Plan jest gotowy, implementacja nie ruszyła.
 **Najważniejsze rozjazdy model a kod**
 
 - _Ocena wyjścia_ nie ma nazwy w kodzie; składa ją plik strony.
-- Reguła wiatru od lądu dotyczy w PRD morza. Silnik nie czyta typu akwenu, więc morze bez podanego sektora nie jest chronione. To pytanie do mnie, nie błąd do cichej naprawy.
+- Reguła wiatru od lądu dotyczy w PRD morza. Silnik nie czyta typu akwenu, więc morze bez podanego sektora nie jest chronione. To świadome ograniczenie, opisane w sekcji 6.
 
-**Niezmiennik nr 1:** „płyniemy" powstaje tylko z kompletu: progi żeglarza, łódź, akwen i pełna godzina prognozy. Należy do agregatu `OutingAssessment` (ocena wyjścia). Dziś pilnują go częściowo cztery pliki.
+**Niezmiennik nr 1:** „płyniemy" powstaje tylko z kompletu: progi żeglarza, łódź, akwen i pełna godzina prognozy. Należy do agregatu `OutingAssessment` (ocena wyjścia). Przed refaktorem pilnowały go częściowo cztery pliki, teraz robi to jeden moduł.
 
-**Anti-Corruption Layer:** przecieka dostęp do danych przez Supabase, przez dwie warstwy (serwis i ekrany) i pięć plików. Projekt zakłada port `SailorData` mówiący słowami domeny i jeden adapter znający tabele.
+**Anti-Corruption Layer:** przecieka dostęp do danych przez Supabase, przez dwie warstwy (serwis i ekrany). Zapytania lub typy klienta zna pięć plików, a szósty (`dashboard.astro`) tylko przekazuje klienta dalej. Projekt (niewykonany) zakłada port `SailorData` mówiący słowami domeny i jeden adapter znający tabele.
 
 ## 6. Decyzje, które należą do mnie
 
-AI zaproponowało, żeby porywistość liczyła się dopiero od porywów 4°B; zostawiłem regułę z PRD, która działa przy każdym wietrze. AI zaproponowało też żółty werdykt, gdy porywy przekraczają limit łodzi; zdecydowałem, że limit łodzi dotyczy tylko średniego wiatru. Ustaliłem również, że łódź bez refu zamienia żółty w czerwony oraz że domyślny próg wiatru od lądu dla morza to 4°B. Wybór pierwszego refaktoru zaproponowało AI na podstawie rankingu. **[DO UZUPEŁNIENIA PRZEZ AUTORA: dlaczego tak zdecydowałem i czy zatwierdzam kolejność refaktoru]**
+Kod i analizy pisało AI, a reguły i zakres rozstrzygałem ja.
+
+- **Porywistość:** AI proponowało liczyć ją dopiero od porywów 4°B. Zostawiłem regułę z PRD, która działa przy każdym wietrze. Skutek: reguła jest prostsza i ostrożniejsza, ale przy słabym wietrze częściej każe refować.
+- **Limit łodzi:** AI proponowało żółty werdykt, gdy porywy go przekroczą. Zdecydowałem, że limit dotyczy średniego wiatru, a porywy ocenia próg żeglarza. Każda liczba ma jedno znaczenie, ale łódź nie ma własnej ochrony przed porywami.
+- **Morze bez sektora „od lądu":** AI zalecało wymagać sektora. Zostawiłem regułę bez zmian, więc za podanie sektora odpowiada żeglarz.
+- **Refaktor:** AI ustawiło ocenę wyjścia na pierwszym miejscu, a ja zatwierdziłem tę kolejność i wykonanie całego planu.
