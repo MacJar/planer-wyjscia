@@ -8,6 +8,8 @@ graph_coverage: "TypeScript: dependency-cruiser; pliki .astro: importy z grepa; 
 
 # Mapa repozytorium: Planer wyjścia na wodę
 
+> Mapa opisuje commit `7992769`. Od tamtej pory droga do werdyktu ma własny moduł (`src/lib/outing/`, PR #14-#17), a nieużywany kod startera usunięto (PR #12).
+
 ## TL;DR
 
 Aplikacja przekłada prognozę wiatru na werdykt dla żeglarza, jego łodzi i akwenu. To mała aplikacja Astro SSR (ok. 2 tys. linii w `src`) z bazą Supabase, wdrażana na Cloudflare Workers. Reguła biznesowa siedzi w czystym module `src/lib/verdict/` i jest dobrze przetestowana. Słabszym miejscem jest droga do tej reguły: ekran `dashboard.astro` sam zbiera dane, pobiera prognozę, uruchamia silnik i dobiera kolory. Historia ma jeden dzień, więc mapa mówi więcej o strukturze niż o aktywności.

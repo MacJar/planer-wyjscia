@@ -1,5 +1,7 @@
 # Wydzielenie oceny wyjścia: plan refaktoryzacji
 
+> Numery linii dotyczą commita `7992769`, na którym powstał plan. Wykonanie: PR #14-#17.
+
 ## Overview
 
 Przenosimy drogę „dane żeglarza + prognoza → werdykt" z `src/pages/dashboard.astro` do modułu, który da się sprawdzić testem jednostkowym. Przy okazji zamykamy dwa ciche błędy znalezione w analizie.
@@ -182,21 +184,21 @@ Brak zmian w bazie. Każdą fazę cofa revert jej PR-a.
 
 #### Automated
 
-- [ ] 1.1 Testy e2e przechodzą w CI
+- [x] 1.1 Testy e2e przechodzą w CI — 75583d6
 
 ### Phase 2: Moduł oceny wyjścia
 
 #### Automated
 
-- [ ] 2.1 Testy jednostkowe oceny wyjścia przechodzą
-- [ ] 2.2 Lint i astro check przechodzą
+- [x] 2.1 Testy jednostkowe oceny wyjścia przechodzą — 242dd1f
+- [x] 2.2 Lint i astro check przechodzą — 242dd1f
 
 ### Phase 3: Przełączenie ekranu
 
 #### Automated
 
-- [ ] 3.1 Testy e2e przechodzą bez zmian w treści
-- [ ] 3.2 Strony nie wołają prognozy ani silnika
+- [x] 3.1 Testy e2e przechodzą bez zmian w treści — ed3f9ec
+- [x] 3.2 Strony nie wołają prognozy ani silnika — ed3f9ec
 
 #### Manual
 
@@ -206,8 +208,8 @@ Brak zmian w bazie. Każdą fazę cofa revert jej PR-a.
 
 #### Automated
 
-- [ ] 4.1 Prognoza na 5 godzin daje 7 godzin „brak danych"
-- [ ] 4.2 Nieznana łódź nie daje werdyktu
+- [x] 4.1 Prognoza na 5 godzin daje 7 godzin „brak danych" — a0da4fe
+- [x] 4.2 Nieznana łódź nie daje werdyktu — a0da4fe
 
 #### Manual
 
