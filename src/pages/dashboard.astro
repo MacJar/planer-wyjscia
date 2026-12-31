@@ -2,7 +2,8 @@
 import AppLayout from "@/layouts/AppLayout.astro";
 import { requireSession } from "@/lib/services/session";
 import { getProfile, listBoats, listWaterBodies, toBoat, toThresholds, toWaterBody } from "@/lib/services/sailing";
-import { fetchForecast, OPEN_METEO_ATTRIBUTION } from "@/lib/forecast/openMeteo";
+import { DEFAULT_OPEN_METEO_BASE_URL, fetchForecast, OPEN_METEO_ATTRIBUTION } from "@/lib/forecast/openMeteo";
+import { OPEN_METEO_BASE_URL } from "astro:env/server";
 import { verdictsForForecast } from "@/lib/verdict/verdict";
 import { knotsToBeaufort } from "@/lib/verdict/beaufort";
 import type { HourVerdict, Verdict } from "@/lib/verdict/types";
@@ -16,7 +17,13 @@ const water = waters.find((w) => w.id === Astro.url.searchParams.get("water")) ?
 let hours: Awaited<ReturnType<typeof fetchForecast>> = [];
 let verdicts: HourVerdict[] = [];
 if (boat && water) {
-  hours = await fetchForecast(water.latitude, water.longitude, 12);
+  hours = await fetchForecast(
+    water.latitude,
+    water.longitude,
+    12,
+    fetch,
+    OPEN_METEO_BASE_URL ?? DEFAULT_OPEN_METEO_BASE_URL,
+  );
   verdicts = verdictsForForecast(hours, toThresholds(profile), toBoat(boat), toWaterBody(water));
 }
 const now = verdicts.at(0);

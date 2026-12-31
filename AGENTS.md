@@ -16,6 +16,8 @@
 
 ## Testing
 
+- Risk map, rollout phases and quality gates: @context/foundation/test-plan.md — check it before adding or changing tests.
+
 - Unit tests: Vitest, colocated as `*.test.ts`; run `npm test`.
 - E2E: Playwright in `e2e/`; Open-Meteo responses are always stubbed, never called for real.
 
