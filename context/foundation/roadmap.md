@@ -26,7 +26,7 @@ milestone_status: open
 
 - **Intent:** żeglarz zakłada konto, opisuje siebie, łódź i akwen, po czym dostaje werdykt na 12 godzin, który przy braku danych nigdy nie jest zielony.
 - **Source materials:** `context/foundation/prd.md` (v1)
-- **Done when:** wszystkie pozycje F-NN i S-NN poniżej mają status `done`.
+- **Done when:** wszystkie pozycje F-NN i S-NN poniżej mają status `done`. Warunek jest spełniony; kamień milowy zamyka właściciel razem z wyborem następnego.
 - **Scope anchors:** FR-001 – FR-006, US-01 – US-04
 
 ## Vision recap
@@ -41,20 +41,20 @@ milestone_status: open
 
 ## At a glance
 
-| ID   | Change ID                | Outcome (user can …)                                              | Prerequisites    | PRD refs                                 | Status |
-| ---- | ------------------------ | ----------------------------------------------------------------- | ---------------- | ---------------------------------------- | ------ |
-| F-01 | verdict-engine           | (foundation) reguła werdyktu działa jako czysta funkcja z testami | —                | US-02, US-03, US-04, FR-006              | done   |
-| S-01 | sailor-account           | założyć konto, potwierdzić e-mail i zalogować się                 | —                | FR-001                                   | ready  |
-| S-02 | sailor-profile           | ustawić poziom doświadczenia i własne progi                       | S-01             | FR-002                                   | done   |
-| S-03 | boats-and-water-bodies   | dodać, zmienić i usunąć łodzie oraz akweny                        | S-01             | FR-003, FR-004                           | done   |
-| S-04 | twelve-hour-verdict      | zobaczyć prognozę i werdykt na 12 godzin z powodem                | F-01, S-02, S-03 | FR-005, FR-006, US-01, US-02, US-03, US-04 | done   |
+| ID   | Change ID              | Outcome (user can …)                                              | Prerequisites    | PRD refs                                   | Status |
+| ---- | ---------------------- | ----------------------------------------------------------------- | ---------------- | ------------------------------------------ | ------ |
+| F-01 | verdict-engine         | (foundation) reguła werdyktu działa jako czysta funkcja z testami | —                | US-02, US-03, US-04, FR-006                | done   |
+| S-01 | sailor-account         | założyć konto, potwierdzić e-mail i zalogować się                 | —                | FR-001                                     | done   |
+| S-02 | sailor-profile         | ustawić poziom doświadczenia i własne progi                       | S-01             | FR-002                                     | done   |
+| S-03 | boats-and-water-bodies | dodać, zmienić i usunąć łodzie oraz akweny                        | S-01             | FR-003, FR-004                             | done   |
+| S-04 | twelve-hour-verdict    | zobaczyć prognozę i werdykt na 12 godzin z powodem                | F-01, S-02, S-03 | FR-005, FR-006, US-01, US-02, US-03, US-04 | done   |
 
 ## Streams
 
-| Stream | Theme             | Chain                    | Note                                                       |
-| ------ | ----------------- | ------------------------ | ---------------------------------------------------------- |
-| A      | Reguła i werdykt  | `F-01` → `S-04`          | Najkrótsza droga do gwiazdy przewodniej.                   |
-| B      | Dane żeglarza     | `S-01` → `S-02` → `S-03` | Łączy się ze strumieniem A w `S-04`, który potrzebuje obu. |
+| Stream | Theme            | Chain                    | Note                                                       |
+| ------ | ---------------- | ------------------------ | ---------------------------------------------------------- |
+| A      | Reguła i werdykt | `F-01` → `S-04`          | Najkrótsza droga do gwiazdy przewodniej.                   |
+| B      | Dane żeglarza    | `S-01` → `S-02` → `S-03` | Łączy się ze strumieniem A w `S-04`, który potrzebuje obu. |
 
 ## Baseline
 
@@ -91,11 +91,11 @@ Stan kodu na 2026-12-31.
 - **PRD refs:** FR-001
 - **Prerequisites:** —
 - **Parallel with:** F-01
-- **Blockers:** ustawienie Site URL i Redirect URLs w panelu Supabase
+- **Blockers:** —
 - **Unknowns:**
   - Czy limit wysyłki maili wbudowany w Supabase wystarczy, gdy zaprosisz kilku znajomych naraz? — Owner: user. Block: no.
-- **Risk:** kod działa w CI bez potwierdzania adresu, a produkcja go wymaga; plaster zamyka dopiero prawdziwa rejestracja na produkcji.
-- **Status:** ready
+- **Risk:** kod działa w CI bez potwierdzania adresu, a produkcja go wymaga; plaster zamknęła dopiero prawdziwa rejestracja na produkcji.
+- **Status:** done
 
 ### S-02: Profil i progi
 
@@ -135,13 +135,13 @@ Stan kodu na 2026-12-31.
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID              | Suggested issue title                    | Ready for `/10x-plan` | Notes                                          |
-| ---------- | ---------------------- | ---------------------------------------- | --------------------- | ---------------------------------------------- |
-| F-01       | verdict-engine         | Silnik werdyktu z testami granic         | no                    | Dowiezione, PR #1                              |
-| S-01       | sailor-account         | Rejestracja z potwierdzeniem e-mail      | no                    | Kod gotowy (PR #4); zostaje próba na produkcji |
-| S-02       | sailor-profile         | Profil żeglarza i progi                  | no                    | Dowiezione, PR #2                              |
-| S-03       | boats-and-water-bodies | Łodzie i akweny                          | no                    | Dowiezione, PR #2                              |
-| S-04       | twelve-hour-verdict    | Ekran „Dziś na wodzie"                   | no                    | Dowiezione, PR #2                              |
+| Roadmap ID | Change ID              | Suggested issue title               | Ready for `/10x-plan` | Notes                                                  |
+| ---------- | ---------------------- | ----------------------------------- | --------------------- | ------------------------------------------------------ |
+| F-01       | verdict-engine         | Silnik werdyktu z testami granic    | no                    | Dowiezione, PR #1                                      |
+| S-01       | sailor-account         | Rejestracja z potwierdzeniem e-mail | no                    | Dowiezione, PR #4; rejestracja na produkcji 2026-12-31 |
+| S-02       | sailor-profile         | Profil żeglarza i progi             | no                    | Dowiezione, PR #2                                      |
+| S-03       | boats-and-water-bodies | Łodzie i akweny                     | no                    | Dowiezione, PR #2                                      |
+| S-04       | twelve-hour-verdict    | Ekran „Dziś na wodzie"              | no                    | Dowiezione, PR #2                                      |
 
 ## Open Roadmap Questions
 
@@ -164,6 +164,7 @@ Stan kodu na 2026-12-31.
 Plastry dowiezione przed powstaniem roadmapy nie mają folderów w `context/archive/`; dowodem są scalone pull requesty.
 
 - **F-01: silnik werdyktu** — PR #1, testy w `src/lib/verdict/verdict.test.ts`.
+- **S-01: konto żeglarza** — PR #4; pierwsza rejestracja z potwierdzeniem e-mail na produkcji 2026-12-31.
 - **S-02: profil i progi** — PR #2, poprawka odczytu w PR #4, test w `e2e/full-flow.spec.ts`.
 - **S-03: łodzie i akweny** — PR #2, test w `e2e/full-flow.spec.ts`.
 - **S-04: werdykt na 12 godzin** — PR #2, testy w `e2e/verdict.spec.ts` i `e2e/full-flow.spec.ts`.

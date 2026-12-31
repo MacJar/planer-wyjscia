@@ -2,7 +2,7 @@
   "name": "ai-reviewer",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": { "node": ">=26" },
   "scripts": {
     "review": "node src/cli.ts",
     "test": "node --test test/*.test.ts",
