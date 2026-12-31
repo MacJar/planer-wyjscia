@@ -34,7 +34,7 @@ export function parseForecast(json: OpenMeteoResponse, hours = 12): ForecastHour
   return h.time.slice(0, hours).map((time, i) => ({
     time,
     windKnots: h.wind_speed_10m?.[i] ?? null,
-    gustKnots: h.wind_gusts_10m?.[i] ?? null,
+    gustKnots: h.wind_gusts_10m?.[i] ?? h.wind_speed_10m?.[i] ?? null,
     directionDeg: h.wind_direction_10m?.[i] ?? null,
   }));
 }
