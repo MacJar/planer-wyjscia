@@ -24,8 +24,24 @@ describe("openMeteo client", () => {
     expect(hours[1].windKnots).toBeNull();
   });
 
+  it("returns an empty list and logs the cause on an HTTP error", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const limited = vi.fn().mockResolvedValue(new Response("", { status: 429 }));
+    expect(await fetchForecast(1, 2, 12, limited as unknown as typeof fetch)).toEqual([]);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("429"));
+    log.mockRestore();
+  });
+
+  it("gives the request a timeout", async () => {
+    const ok = vi.fn().mockResolvedValue(Response.json(sample));
+    await fetchForecast(1, 2, 12, ok);
+    expect(ok).toHaveBeenCalledWith(expect.any(String), { signal: expect.any(AbortSignal) as AbortSignal });
+  });
+
   it("returns an empty list when the request fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const failing = vi.fn().mockRejectedValue(new Error("offline"));
     expect(await fetchForecast(1, 2, 12, failing as unknown as typeof fetch)).toEqual([]);
+    log.mockRestore();
   });
 });

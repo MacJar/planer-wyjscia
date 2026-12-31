@@ -34,7 +34,7 @@ Kilku znajomych żeglarzy Macieja o różnym poziomie doświadczenia. Każdy ma 
 
 ### Primary
 - Zalogowany żeglarz w mniej niż 30 sekund od otwarcia aplikacji widzi werdykt na najbliższe 12 godzin dla wybranej łodzi i akwenu.
-- Werdykt nigdy nie jest „płyniemy”, gdy prognozowany wiatr lub porywy przekraczają progi żeglarza albo łodzi.
+- Werdykt nigdy nie jest „płyniemy”, gdy prognozowany średni wiatr przekracza próg żeglarza albo limit łodzi, ani gdy porywy przekraczają próg porywów żeglarza.
 
 ### Secondary
 - Co najmniej trzech znajomych właściciela projektu założy konto i sprawdzi werdykt przed realnym wyjściem.
@@ -132,5 +132,7 @@ Logowanie adresem e-mail i hasłem; płaski model ról — każdy zalogowany że
 
 1. ~~Czy łódź bez możliwości refowania przy werdykcie żółtym ma dostawać czerwony?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: tak, żółty zmienia się na „zostajemy”.
 2. ~~Jaki jest domyślny próg wiatru od lądu dla akwenu typu morze?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: 4°B, edytowalny per akwen.
+3. ~~Czy limit wiatru łodzi obejmuje porywy?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: nie, limit łodzi dotyczy tylko średniego wiatru; porywy ocenia próg żeglarza.
+4. ~~Czy reguła „porywy ponad 50% silniejsze od wiatru” działa przy bardzo słabym wietrze?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: tak, przy każdym wietrze, także przy ciszy.
 
-3. **Cross-check status: warned** — dwa otwarte pytania domenowe powyżej mają wartości domyślne do potwierdzenia; nie blokują startu implementacji. Owner: user.
+5. **Cross-check status: passed** — wszystkie pytania domenowe rozstrzygnięte 2026-12-31. Owner: user.

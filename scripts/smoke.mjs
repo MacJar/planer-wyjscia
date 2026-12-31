@@ -39,6 +39,11 @@ const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   [
+    "callback without a code returns to sign-in",
+    () => request("/auth/callback?error_code=otp_expired"),
+    { status: 302, location: "/auth/signin?error=" },
+  ],
+  [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
     { status: 302, location: "/auth/confirm-email" },
