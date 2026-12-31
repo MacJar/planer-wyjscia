@@ -47,7 +47,8 @@ export function verdictForHour(
   if (water.offshoreSector && isInSector(directionDeg, water.offshoreSector) && windBft > water.offshoreMaxBft) {
     findings.push({ verdict: "stay", reason: `Wiatr od lądu ${windBft}°B powyżej progu ${water.offshoreMaxBft}°B` });
   }
-  const gusty = windKnots > 0 && gustKnots / windKnots > GUST_FACTOR_LIMIT;
+  // Multiplication, not a ratio: in a dead calm (0 kn) any gust is still "more than 50% stronger".
+  const gusty = gustKnots > windKnots * GUST_FACTOR_LIMIT;
   if (gustBft > sailor.maxGustBft || gusty) {
     const reason =
       gustBft > sailor.maxGustBft

@@ -52,6 +52,18 @@ describe("verdictForHour", () => {
     expect(verdictForHour(h(5, 8), sailor, reefable, lake).verdict).toBe("reef");
   });
 
+  it("gustiness applies at any mean wind, dead calm included (PRD decision 2026-12-31)", () => {
+    expect(verdictForHour(h(0, 9), sailor, reefable, lake).verdict).toBe("reef");
+    expect(verdictForHour(h(0, 9), sailor, noReef, lake).verdict).toBe("stay");
+    expect(verdictForHour(h(4, 7), sailor, reefable, lake).verdict).toBe("reef");
+    expect(verdictForHour(h(0, 0), sailor, reefable, lake).verdict).toBe("go");
+  });
+
+  it("the boat limit applies to mean wind only, not to gusts (PRD decision 2026-12-31)", () => {
+    const smallBoat: Boat = { canReef: true, maxWindBft: 3 };
+    expect(verdictForHour(h(10, 15), DEFAULT_THRESHOLDS.advanced, smallBoat, lake).verdict).toBe("go");
+  });
+
   it("stay instead of reef when the boat cannot reef", () => {
     const v = verdictForHour(h(8, 18), sailor, noReef, lake);
     expect(v.verdict).toBe("stay");
