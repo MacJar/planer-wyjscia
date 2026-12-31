@@ -1,24 +1,27 @@
 ---
 import VerdictMark from "@/components/outing/VerdictMark.astro";
 import { knotsAbove } from "@/lib/verdict/beaufort";
-import type { ForecastHour, HourVerdict } from "@/lib/verdict/types";
+import type { OutingHour } from "@/lib/outing/outing";
 
 interface Props {
-  hours: ForecastHour[];
-  verdicts: HourVerdict[];
+  hours: OutingHour[];
   maxGustBft: number;
 }
 
-const { hours, verdicts, maxGustBft } = Astro.props;
+const { hours, maxGustBft } = Astro.props;
 const limit = knotsAbove(maxGustBft);
-const top = Math.max(20, (limit ?? 0) * 1.25, ...hours.map((h) => Math.max(h.gustKnots ?? 0, h.windKnots ?? 0) * 1.1));
+const top = Math.max(
+  20,
+  (limit ?? 0) * 1.25,
+  ...hours.map(({ forecast: h }) => Math.max(h.gustKnots ?? 0, h.windKnots ?? 0) * 1.1),
+);
 const percent = (knots: number | null) => `${((knots ?? 0) / top) * 100}%`;
 ---
 
 {/* A picture of the list below it, which carries every number for screen readers. */}
 <div aria-hidden="true">
   <div class="relative flex h-40 items-end gap-1 sm:gap-2">
-    {hours.map((h) => (
+    {hours.map(({ forecast: h }) => (
       <div class="relative h-full flex-1">
         {(h.windKnots == null || h.gustKnots == null) && (
           <div class="border-unknown absolute inset-0 border-2 border-dashed" />
@@ -36,7 +39,7 @@ const percent = (knots: number | null) => `${((knots ?? 0) / top) * 100}%`;
     )}
   </div>
   <div class="mt-1.5 flex gap-1 sm:gap-2">
-    {verdicts.map((v) => (
+    {hours.map(({ verdict: v }) => (
       <div class="flex-1 text-center text-[13px] font-medium">
         <VerdictMark verdict={v.verdict} class="mb-1 h-8 w-full" />
         {v.time.slice(11, 13)}

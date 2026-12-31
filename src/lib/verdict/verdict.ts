@@ -67,12 +67,3 @@ export function verdictForHour(
   const worst = findings.reduce((a, b) => (SEVERITY[b.verdict] > SEVERITY[a.verdict] ? b : a));
   return { time: hour.time, verdict: worst.verdict, reason: worst.reason };
 }
-
-export function verdictsForForecast(
-  hours: ForecastHour[],
-  sailor: SailorThresholds,
-  boat: Boat,
-  water: WaterBody,
-): HourVerdict[] {
-  return hours.map((h) => verdictForHour(h, sailor, boat, water));
-}
