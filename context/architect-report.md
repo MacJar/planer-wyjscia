@@ -6,19 +6,13 @@ Moduł 4, ścieżka 10xArchitect. Maciej Jarlaczyński, 2026-12-31. Stan kodu: c
 
 Wszystkie artefakty powstały na jednym repozytorium: **MacJar/planer-wyjscia** (Astro 7 SSR, React 19, TypeScript, Supabase, Cloudflare Workers). Skala: ok. 2 tys. linii w `src/`, trzy tabele, jeden człowiek i agent, historia z jednego dnia.
 
-| Artefakt     | Plik                                                 |
-| ------------ | ---------------------------------------------------- |
-| L2, mapa     | `context/map/repo-map.md`                            |
-| L3, research | `context/changes/verdict-flow-analysis/research.md`  |
-| L4, plan     | `context/changes/refactor-opportunities/plan.md`     |
-| L5, domena   | `context/domain/01-…`, `02-…`, `03-…`, `glossary.md` |
+L2: `context/map/repo-map.md`. L3: `context/changes/verdict-flow-analysis/research.md`. L4: `context/changes/refactor-opportunities/plan.md`. L5: `context/domain/` (destylacja, agregat, warstwa antykorupcyjna, słownik).
 
 ## 2. Mapa projektu (L2)
 
-- **Strefa ryzyka nr 1 to droga do werdyktu,** nie sama reguła. `dashboard.astro` ma 9 importów i jako jedyny plik zna naraz bazę, prognozę i silnik. Test jednostkowy go nie obejmuje.
+- **Strefa ryzyka nr 1 to droga do werdyktu,** nie sama reguła. `dashboard.astro` (9 importów) jako jedyny plik zna naraz bazę, prognozę i silnik, a test jednostkowy go nie obejmuje.
 - **Silnik `src/lib/verdict/` jest czysty:** graf 47 modułów nie ma cykli, a silnik nie importuje niczego spoza siebie.
 - **Lokalne centrum to `verdict/types.ts`;** zależy od niego 5 plików poza silnikiem i testami.
-- **Punkty wejścia:** ekran `/dashboard`, trzy ekrany z formularzami i endpointy logowania.
 - **Niewiadome:** jeden dzień historii nie pokazuje trendów, pliki `.astro` są poza grafem zależności, a częstość odmów Open-Meteo dla Cloudflare Workers jest nieznana.
 
 ## 3. Analiza ficzera (L3)
@@ -33,11 +27,11 @@ Wszystkie artefakty powstały na jednym repozytorium: **MacJar/planer-wyjscia** 
 2. **Niepełna prognoza skraca pasek godzin.** PRD wymaga statusu „brak danych", a kod pomija godziny, które nie przyszły. Testu brak.
 3. **Nieznana łódź w adresie daje werdykt dla innej łodzi.** Strona po cichu bierze pierwszą z listy.
 
-ast-grep obalił też dwa założenia. Skalę Beauforta liczy nie tylko silnik, ale i ekran, a 7 z 10 dostępów do bazy leży w ekranach, nie w serwisie.
+ast-grep obalił też założenie, że do bazy sięga tylko serwis: 7 z 10 dostępów leży w ekranach.
 
 ## 4. Plan refaktoryzacji (L4)
 
-**Wybrana opcja:** wydzielić ocenę wyjścia z `dashboard.astro` do czystej funkcji `assessOuting` i cienkiej `loadOuting`. Strona tylko rysuje wynik.
+**Wybrana opcja:** wydzielić ocenę wyjścia z `dashboard.astro` do czystej funkcji `assessOuting` i cienkiej `loadOuting`.
 
 **Czego nie robimy:** nie zmieniamy progów ani kryteriów, bazy ani RLS, nie przenosimy zapisu łodzi i akwenów, nie dodajemy walidacji odpowiedzi Open-Meteo.
 
@@ -57,7 +51,6 @@ Plan jest gotowy, implementacja nie ruszyła.
 **Najważniejsze rozjazdy model a kod**
 
 - _Ocena wyjścia_ nie ma nazwy w kodzie; składa ją plik strony.
-- Próg żeglarza i limit łodzi to dwa pojęcia, a w bazie ta sama nazwa kolumny `max_wind_bft`.
 - Reguła wiatru od lądu dotyczy w PRD morza. Silnik nie czyta typu akwenu, więc morze bez podanego sektora nie jest chronione. To pytanie do mnie, nie błąd do cichej naprawy.
 
 **Niezmiennik nr 1:** „płyniemy" powstaje tylko z kompletu: progi żeglarza, łódź, akwen i pełna godzina prognozy. Należy do agregatu `OutingAssessment` (ocena wyjścia). Dziś pilnują go częściowo cztery pliki.
