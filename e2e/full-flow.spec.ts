@@ -79,3 +79,24 @@ test("a used confirmation link takes a signed-in sailor to the dashboard, not to
   await page.goto("/auth/callback?error=access_denied&error_code=otp_expired");
   await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+// Risk #3: phase 1 of context/changes/refactor-opportunities/plan.md.
+test("when the forecast is down the dashboard says 'brak danych' and shows no hours", async ({ page }) => {
+  await signUpAndIn(page, "down");
+  await page.goto("/boats");
+  await page.getByPlaceholder("np. Omega Basia").fill("Omega");
+  await page.getByRole("button", { name: "Dodaj łódź" }).click();
+  await expect(page.getByText("Zapisano łódź.")).toBeVisible();
+  await page.goto("/water-bodies");
+  await page.getByPlaceholder("np. Zatoka Pucka").fill("Bez prognozy");
+  await page.getByPlaceholder("54.6942").fill("0");
+  await page.getByPlaceholder("18.4486").fill("0");
+  await page.getByRole("button", { name: "Dodaj akwen" }).click();
+  await expect(page.getByText("Zapisano akwen.")).toBeVisible();
+
+  await page.goto("/dashboard");
+  await expect(page.getByTestId("verdict-label")).toContainText("Brak danych");
+  await expect(page.getByTestId("verdict-card")).not.toContainText("Płyniemy");
+  await expect(page.locator("ol > li")).toHaveCount(0);
+  await expect(page.getByText("Open-Meteo.com (CC BY 4.0)")).toBeVisible();
+});
