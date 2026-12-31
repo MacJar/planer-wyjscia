@@ -14,7 +14,8 @@ permissions:
   issues: write # labels live on the issues API
 
 concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
+  # An unrelated label gets its own group, so it cannot cancel a review in progress.
+  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ai-cr:review' && github.run_id || 'main' }}
   cancel-in-progress: true
 
 jobs:
@@ -26,9 +27,6 @@ jobs:
       (github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review')
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,26 +43,32 @@ jobs:
         uses: ./.github/actions/ai-reviewer
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          repo-dir: ${{ github.workspace }}
           pr-title: ${{ github.event.pull_request.title }}
           pr-body: ${{ github.event.pull_request.body }}
           diff-file: ${{ runner.temp }}/pr.diff
 
       - name: Comment and label
-        if: always() && steps.review.outputs.verdict != ''
+        # Runs without a verdict too: a failed agent must not leave the previous commit's "passed" label.
+        if: always()
         env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
           VERDICT: ${{ steps.review.outputs.verdict }}
           COMMENT_FILE: ${{ steps.review.outputs.comment-file }}
         run: |
-          gh pr comment "$PR" --body-file "$COMMENT_FILE" --edit-last --create-if-none
-          gh label create ai-cr:passed --color 0E8A16 --force
-          gh label create ai-cr:failed --color B60205 --force
-          gh label create ai-cr:review --color 1D76DB --force
-          if [ "$VERDICT" = pass ]; then add=ai-cr:passed; drop=ai-cr:failed; else add=ai-cr:failed; drop=ai-cr:passed; fi
           labels="repos/$GITHUB_REPOSITORY/issues/$PR/labels"
-          gh api -X POST "$labels" -f "labels[]=$add" --silent
           # A label that is not on the PR answers 404, which is fine here.
-          gh api -X DELETE "$labels/$drop" --silent || true
-          gh api -X DELETE "$labels/ai-cr:review" --silent || true
+          drop() { gh api -X DELETE "$labels/$1" --silent 2>/dev/null || true; }
+          drop ai-cr:review
+          drop ai-cr:passed
+          drop ai-cr:failed
+          test -n "$VERDICT" || exit 0
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE" --edit-last --create-if-none
+          gh label create ai-cr:passed --repo "$GITHUB_REPOSITORY" --color 0E8A16 --force
+          gh label create ai-cr:failed --repo "$GITHUB_REPOSITORY" --color B60205 --force
+          gh label create ai-cr:review --repo "$GITHUB_REPOSITORY" --color 1D76DB --force
+          gh api -X POST "$labels" -f "labels[]=ai-cr:${VERDICT}ed" --silent
 
       - name: Gate on verdict
         env:

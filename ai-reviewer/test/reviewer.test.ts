@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderComment } from "../src/comment.ts";
 import { buildPrompt, MAX_DIFF_CHARS } from "../src/prompt.ts";
+import { failIfCut } from "../src/reviewer.ts";
 import { REVIEW_SCHEMA } from "../src/review-schema.ts";
 
 const review = {
@@ -34,4 +35,10 @@ test("a PR body cannot close its fence without the random marker", () => {
 test("an oversized diff is cut and the agent is told so", () => {
   const prompt = buildPrompt({ title: "t", body: "", diff: "x".repeat(MAX_DIFF_CHARS + 1) }, "m1");
   assert.match(prompt, /ucięty/);
+});
+
+test("a cut diff never passes, a full one keeps the agent's verdict", () => {
+  const passed = { ...review, verdict: "pass" as const };
+  assert.equal(failIfCut(passed, "x".repeat(MAX_DIFF_CHARS + 1)).verdict, "fail");
+  assert.equal(failIfCut(passed, "x".repeat(MAX_DIFF_CHARS)).verdict, "pass");
 });

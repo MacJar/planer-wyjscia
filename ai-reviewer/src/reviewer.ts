@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { buildPrompt, SYSTEM_PROMPT, type ReviewInput } from "./prompt.ts";
+import { buildPrompt, isCut, SYSTEM_PROMPT, type ReviewInput } from "./prompt.ts";
 import { REVIEW_JSON_SCHEMA, REVIEW_SCHEMA, type Review } from "./review-schema.ts";
 
 export interface ReviewOptions {
@@ -8,6 +8,13 @@ export interface ReviewOptions {
   repoDir: string;
   model: string;
   log?: (line: string) => void;
+}
+
+/** Nobody reviewed the part beyond the limit, so such a change cannot pass, whatever the agent says. */
+export function failIfCut(review: Review, diff: string): Review {
+  if (!isCut(diff)) return review;
+  const note = "**Diff jest za duży i agent widział tylko jego początek. Podziel pull request.**";
+  return { ...review, verdict: "fail", summary: `${note}\n\n${review.summary}` };
 }
 
 export async function reviewPullRequest(input: ReviewInput, options: ReviewOptions): Promise<Review> {
@@ -40,7 +47,7 @@ export async function reviewPullRequest(input: ReviewInput, options: ReviewOptio
         throw new Error(`Agent nie dokończył review: ${"result" in message ? message.result : message.subtype}`);
       }
       log(`Tury: ${message.num_turns}, czas: ${Math.round(message.duration_ms / 1000)} s`);
-      return REVIEW_SCHEMA.parse(message.structured_output);
+      return failIfCut(REVIEW_SCHEMA.parse(message.structured_output), input.diff);
     }
   }
   throw new Error("Agent zakończył pracę bez wyniku");

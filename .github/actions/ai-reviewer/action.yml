@@ -5,6 +5,9 @@ inputs:
   claude-token:
     description: Long-lived Claude token from `claude setup-token`
     required: true
+  repo-dir:
+    description: Checkout of the pull request, read by the agent
+    required: true
   pr-title:
     description: Pull request title
     required: true
@@ -34,12 +37,10 @@ runs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: 24
-        cache: npm
-        cache-dependency-path: ai-reviewer/package-lock.json
 
     - name: Install and test the reviewer
       shell: bash
-      working-directory: ai-reviewer
+      working-directory: ${{ github.action_path }}/../../../ai-reviewer
       run: |
         npm ci
         npm run typecheck
@@ -48,7 +49,7 @@ runs:
     - name: Run agent
       id: agent
       shell: bash
-      working-directory: ai-reviewer
+      working-directory: ${{ github.action_path }}/../../../ai-reviewer
       # Untrusted PR text goes through env, never interpolated into the script.
       env:
         CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-token }}
@@ -56,7 +57,7 @@ runs:
         PR_BODY: ${{ inputs.pr-body }}
         DIFF_FILE: ${{ inputs.diff-file }}
         REVIEW_MODEL: ${{ inputs.model }}
-        REPO_DIR: ${{ github.workspace }}
+        REPO_DIR: ${{ inputs.repo-dir }}
         COMMENT_FILE: ${{ runner.temp }}/ai-review.md
       run: |
         echo "comment-file=$COMMENT_FILE" >> "$GITHUB_OUTPUT"
