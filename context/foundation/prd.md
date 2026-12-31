@@ -114,7 +114,7 @@ Dla każdej godziny prognozy aplikacja wydaje werdykt „płyniemy”, „płyni
 
 Wejścia, które podaje użytkownik: poziom doświadczenia i progi wiatru oraz porywów (w skali Beauforta), dla łodzi możliwość refowania i górną granicę wiatru, dla akwenu typ i sektor kierunków „od lądu”. Wejście zewnętrzne to prognoza godzinowa dla współrzędnych akwenu: średni wiatr, porywy i kierunek.
 
-Ocena kryteriów: wiatr powyżej progu żeglarza lub granicy łodzi daje czerwony. Porywy powyżej progu porywów żeglarza albo porywy ponad 50% silniejsze od średniego wiatru dają żółty. Wiatr wiejący z sektora „od lądu” z siłą powyżej progu wiatru od lądu daje czerwony. Brak danych dla godziny daje status „brak danych”. Użytkownik widzi werdykt z powodem na ekranie głównym, godzina po godzinie.
+Ocena kryteriów: wiatr powyżej progu żeglarza lub granicy łodzi daje czerwony. Porywy powyżej progu porywów żeglarza albo porywy ponad 50% silniejsze od średniego wiatru dają żółty. Wiatr wiejący z sektora „od lądu” z siłą powyżej progu wiatru od lądu (domyślnie 4°B dla morza) daje czerwony. Dla łodzi bez możliwości refowania ocena żółta zamienia się w czerwoną. Brak danych dla godziny daje status „brak danych”. Użytkownik widzi werdykt z powodem na ekranie głównym, godzina po godzinie.
 
 ## Access Control
 
@@ -130,7 +130,7 @@ Logowanie adresem e-mail i hasłem; płaski model ról — każdy zalogowany że
 
 ## Open Questions
 
-1. **Czy łódź bez możliwości refowania przy werdykcie żółtym ma dostawać czerwony?** — Owner: user. By: 2027-01-02.
-2. **Jaki jest domyślny próg wiatru od lądu dla akwenu typu morze?** — Owner: user. Proponowana wartość startowa 4°B, edytowalna per akwen. By: 2027-01-02.
+1. ~~Czy łódź bez możliwości refowania przy werdykcie żółtym ma dostawać czerwony?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: tak, żółty zmienia się na „zostajemy”.
+2. ~~Jaki jest domyślny próg wiatru od lądu dla akwenu typu morze?~~ — Rozstrzygnięte 2026-12-31 przez użytkownika: 4°B, edytowalny per akwen.
 
 3. **Cross-check status: warned** — dwa otwarte pytania domenowe powyżej mają wartości domyślne do potwierdzenia; nie blokują startu implementacji. Owner: user.
