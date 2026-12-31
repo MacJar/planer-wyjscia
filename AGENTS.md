@@ -9,6 +9,8 @@
 
 ## Domain map
 
+- Glossary: @context/domain/glossary.md — use its terms when naming anything in code, plans or tests.
+- Repo map: `context/map/repo-map.md`; model-vs-code gaps: `context/domain/01-domain-distillation.md`.
 - Product docs: @context/foundation/prd.md (business rule in `## Business Logic`), stack: @context/foundation/tech-stack.md.
 - Verdict engine: `src/lib/verdict/` — pure TypeScript, no imports from Astro, React or Supabase.
 - Forecast client: `src/lib/forecast/` — the only place that talks to Open-Meteo (`wind_speed_10m`, `wind_gusts_10m`, `wind_direction_10m`, 12 hours).
@@ -75,4 +77,4 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + build on every push and PR to master. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint, `astro check`, unit tests, build, smoke and e2e (local Supabase, stubbed forecast) on every push and PR to `main`, and deploys to Cloudflare Workers after a merge. It reads `SUPABASE_URL` and `SUPABASE_KEY` from repository variables and `CLOUDFLARE_API_TOKEN` from secrets.
