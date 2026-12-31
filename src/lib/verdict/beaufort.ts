@@ -7,6 +7,11 @@ export function knotsToBeaufort(knots: number): number {
   return idx === -1 ? 12 : idx;
 }
 
+/** Lowest wind in knots that is already stronger than `bft`; null above 11, where the scale has no upper end. */
+export function knotsAbove(bft: number): number | null {
+  return UPPER_KNOTS[bft] ?? null;
+}
+
 export const KMH_PER_KNOT = 1.852;
 
 export function kmhToKnots(kmh: number): number {

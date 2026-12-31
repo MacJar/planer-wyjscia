@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   title: string;
+  /** The verdict is the heading of its own screen. */
+  hideTitle?: boolean;
 }
-const { title } = Astro.props;
+const { title, hideTitle = false } = Astro.props;
 const { user } = Astro.locals;
 const path = Astro.url.pathname;
 const links = [
@@ -14,34 +16,45 @@ const links = [
   { href: "/water-bodies", label: "Akweny" },
   { href: "/profile", label: "Profil" },
 ];
+const item =
+  "flex min-h-11 w-full items-center border-b-2 border-transparent px-1 font-semibold hover:border-ink md:w-auto";
 ---
 
 <Layout title={`${title} · Planer wyjścia na wodę`}>
-  <div class="min-h-screen bg-slate-50 text-slate-900">
-    <header class="bg-sky-900 text-white">
-      <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <a href="/dashboard" class="text-lg font-semibold">
-          ⛵ Planer wyjścia
-        </a>
-        <nav class="flex flex-wrap items-center gap-1 text-sm">
-          {links.map((l) => (
-            <a
-              href={l.href}
-              class:list={cn("rounded-md px-2 py-1 hover:bg-sky-800", path.startsWith(l.href) && "bg-sky-700")}
-            >
-              {l.label}
-            </a>
-          ))}
-          <form method="POST" action="/api/auth/signout">
-            <button type="submit" class="rounded-md px-2 py-1 text-sky-200 hover:bg-sky-800" title={user?.email}>
-              Wyloguj
-            </button>
-          </form>
-        </nav>
-      </div>
+  <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-5">
+    <header class="flex flex-wrap items-center justify-between py-3">
+      <a href="/dashboard" class="flex min-h-11 items-center text-lg font-extrabold">
+        Planer wyjścia
+      </a>
+      <input type="checkbox" id="menu" class="peer sr-only md:hidden" />
+      <label
+        for="menu"
+        class="peer-focus-visible:outline-wind -mr-2.5 flex size-11 cursor-pointer items-center justify-center peer-focus-visible:outline-2 md:hidden"
+      >
+        <span class="sr-only">Menu</span>
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18"></path>
+        </svg>
+      </label>
+      <nav class="hidden w-full flex-col pb-3 peer-checked:flex md:flex md:w-auto md:flex-row md:gap-6 md:pb-0">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={path.startsWith(l.href) ? "page" : undefined}
+            class:list={cn(item, path.startsWith(l.href) && "md:border-ink")}
+          >
+            {l.label}
+          </a>
+        ))}
+        <form method="POST" action="/api/auth/signout">
+          <button type="submit" class:list={cn(item, "text-ink-soft cursor-pointer font-medium")} title={user?.email}>
+            Wyloguj
+          </button>
+        </form>
+      </nav>
     </header>
-    <main class="mx-auto max-w-3xl px-4 py-6">
-      <h1 class="mb-4 text-2xl font-bold">{title}</h1>
+    <main class="flex-1 py-4 md:py-8">
+      {!hideTitle && <h1 class="mb-5 text-4xl font-extrabold tracking-tight">{title}</h1>}
       <slot />
     </main>
   </div>

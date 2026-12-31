@@ -26,14 +26,18 @@ const levels = [
 ---
 
 <AppLayout title="Profil żeglarza">
-  <p class="mb-4 text-slate-600">
+  <p class="mb-5 max-w-prose text-lg">
     Progi w skali Beauforta. Wartości startowe: początkujący 3/4, średni 4/5, zaawansowany 5/6 (wiatr/porywy).
   </p>
-  {message && <p class="mb-4 rounded-md bg-sky-100 px-3 py-2 text-sky-900">{message}</p>}
-  <form method="POST" class="space-y-4 rounded-xl bg-white p-4 shadow-sm">
+  {message && (
+    <p class="border-ink mb-5 border-2 bg-white px-3 py-2 font-medium" role="status">
+      {message}
+    </p>
+  )}
+  <form method="POST" class="space-y-4 max-w-2xl">
     <label class="block">
       <span class="text-sm font-medium">Poziom doświadczenia</span>
-      <select name="experience_level" id="level" class="mt-1 w-full rounded-md border px-3 py-2">
+      <select name="experience_level" id="level" class="field">
         {levels.map(([v, l]) => (
           <option value={v} selected={profile.experience_level === v}>
             {l}
@@ -51,7 +55,7 @@ const levels = [
           min="0"
           max="12"
           value={profile.max_wind_bft}
-          class="mt-1 w-full rounded-md border px-3 py-2"
+          class="field"
         />
       </label>
       <label class="block">
@@ -63,11 +67,11 @@ const levels = [
           min="0"
           max="12"
           value={profile.max_gust_bft}
-          class="mt-1 w-full rounded-md border px-3 py-2"
+          class="field"
         />
       </label>
     </div>
-    <button class="rounded-md bg-sky-800 px-4 py-2 font-medium text-white hover:bg-sky-700">Zapisz</button>
+    <button class="btn">Zapisz</button>
   </form>
   <script define:vars={{ defaults: DEFAULT_THRESHOLDS }}>
     document.getElementById("level").addEventListener("change", (e) => {

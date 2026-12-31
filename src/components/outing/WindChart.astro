@@ -1,0 +1,51 @@
+---
+import VerdictMark from "@/components/outing/VerdictMark.astro";
+import { knotsAbove } from "@/lib/verdict/beaufort";
+import type { ForecastHour, HourVerdict } from "@/lib/verdict/types";
+
+interface Props {
+  hours: ForecastHour[];
+  verdicts: HourVerdict[];
+  maxGustBft: number;
+}
+
+const { hours, verdicts, maxGustBft } = Astro.props;
+const limit = knotsAbove(maxGustBft);
+const top = Math.max(20, (limit ?? 0) * 1.25, ...hours.map((h) => Math.max(h.gustKnots ?? 0, h.windKnots ?? 0) * 1.1));
+const percent = (knots: number | null) => `${((knots ?? 0) / top) * 100}%`;
+---
+
+{/* A picture of the list below it, which carries every number for screen readers. */}
+<div aria-hidden="true">
+  <div class="relative flex h-40 items-end gap-1 sm:gap-2">
+    {hours.map((h) => (
+      <div class="relative h-full flex-1">
+        <div class="bg-sea-deep absolute inset-x-0 bottom-0" style={`height:${percent(h.gustKnots)}`} />
+        <div class="bg-ink absolute inset-x-0 bottom-0" style={`height:${percent(h.windKnots)}`} />
+      </div>
+    ))}
+    {limit != null && (
+      <div class="border-wind absolute inset-x-0 border-t-2 border-dashed" style={`bottom:${percent(limit)}`}>
+        <span class="bg-sea text-wind absolute bottom-1 left-0 pr-1 text-xs font-semibold">
+          Próg porywów {maxGustBft}°B
+        </span>
+      </div>
+    )}
+  </div>
+  <div class="mt-1.5 flex gap-1 sm:gap-2">
+    {verdicts.map((v) => (
+      <div class="flex-1 text-center text-[13px] font-medium">
+        <VerdictMark verdict={v.verdict} class="mb-1 h-8 w-full" />
+        {v.time.slice(11, 13)}
+      </div>
+    ))}
+  </div>
+  <p class="text-ink-soft mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+    <span class="flex items-center gap-1.5">
+      <span class="bg-ink size-3"></span>średni wiatr
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span class="bg-sea-deep size-3"></span>porywy
+    </span>
+  </p>
+</div>

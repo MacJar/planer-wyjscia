@@ -1,0 +1,30 @@
+---
+import { cn } from "@/lib/utils";
+import type { Verdict } from "@/lib/verdict/types";
+
+interface Props {
+  verdict: Verdict;
+  class?: string;
+}
+
+const { verdict, class: className } = Astro.props;
+// Shape as well as colour: full sail, reefed sail, a bar, a question mark.
+const ICON: Record<Verdict, string> = {
+  go: "M10 1V13H2ZM2 14H14V15.5H2Z",
+  reef: "M10 7V13H5ZM2 14H14V15.5H2Z",
+  stay: "M2 6.5H14V9.5H2Z",
+  "no-data": "M7 11.5H9V13.5H7ZM5 5.5A3 3 0 1 1 9 8.3V10H7V7H8A1 1 0 1 0 7 5.5Z",
+};
+const COLOR: Record<Verdict, string> = {
+  go: "bg-go text-white",
+  reef: "bg-reef text-ink",
+  stay: "bg-stay text-white",
+  "no-data": "bg-unknown text-white",
+};
+---
+
+<span class:list={cn("flex items-center justify-center", COLOR[verdict], className)}>
+  <svg viewBox="0 0 16 16" class="size-[55%] max-h-5 max-w-5" fill="currentColor" aria-hidden="true">
+    <path d={ICON[verdict]}></path>
+  </svg>
+</span>
