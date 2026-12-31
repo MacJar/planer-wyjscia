@@ -1,0 +1,77 @@
+# AI code review on every pull request to main (M5L3).
+# Comment with the summary, label ai-cr:passed / ai-cr:failed, failing check on "fail".
+# Re-run on demand: add the ai-cr:review label.
+name: AI Code Review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write # labels live on the issues API
+
+concurrency:
+  # An unrelated label gets its own group, so it cannot cancel a review in progress.
+  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ai-cr:review' && github.run_id || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI review
+    # Pull requests from forks get no secrets, so the agent cannot run there.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, otherwise there is no base to diff against
+          persist-credentials: false # the agent can read the checkout, so keep the token out of .git/config
+
+      - name: Compute diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        # Course skills and lock files are generated; they would drown the real change.
+        run: git diff "origin/$BASE_REF...HEAD" -- . ':!.claude' ':!**/package-lock.json' ':!package-lock.json' > "$RUNNER_TEMP/pr.diff"
+
+      - id: review
+        uses: ./.github/actions/ai-reviewer
+        with:
+          claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          repo-dir: ${{ github.workspace }}
+          pr-title: ${{ github.event.pull_request.title }}
+          pr-body: ${{ github.event.pull_request.body }}
+          diff-file: ${{ runner.temp }}/pr.diff
+
+      - name: Comment and label
+        # Runs without a verdict too: a failed agent must not leave the previous commit's "passed" label.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          VERDICT: ${{ steps.review.outputs.verdict }}
+          COMMENT_FILE: ${{ steps.review.outputs.comment-file }}
+        run: |
+          labels="repos/$GITHUB_REPOSITORY/issues/$PR/labels"
+          # A label that is not on the PR answers 404, which is fine here.
+          drop() { gh api -X DELETE "$labels/$1" --silent 2>/dev/null || true; }
+          drop ai-cr:review
+          drop ai-cr:passed
+          drop ai-cr:failed
+          test -n "$VERDICT" || exit 0
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE" --edit-last --create-if-none
+          gh label create ai-cr:passed --repo "$GITHUB_REPOSITORY" --color 0E8A16 --force
+          gh label create ai-cr:failed --repo "$GITHUB_REPOSITORY" --color B60205 --force
+          gh label create ai-cr:review --repo "$GITHUB_REPOSITORY" --color 1D76DB --force
+          gh api -X POST "$labels" -f "labels[]=ai-cr:${VERDICT}ed" --silent
+
+      - name: Gate on verdict
+        env:
+          VERDICT: ${{ steps.review.outputs.verdict }}
+        run: |
+          test "$VERDICT" = pass || { echo "AI review verdict: ${VERDICT:-missing}"; exit 1; }
