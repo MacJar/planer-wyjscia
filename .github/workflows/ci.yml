@@ -26,6 +26,7 @@ jobs:
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
 
   smoke:
+    name: smoke + e2e
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +45,7 @@ jobs:
       - name: Configure secrets for build and preview
         run: |
           source supabase.env
-          printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\n' "$API_URL" "$ANON_KEY" > .env
+          printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\nOPEN_METEO_BASE_URL=http://localhost:4599/v1/forecast\n' "$API_URL" "$ANON_KEY" > .env
           cp .env .dev.vars
       - run: npm run build
       - name: Run smoke test against production preview
@@ -52,6 +53,11 @@ jobs:
           npm run preview -- --port 4321 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
           BASE_URL=http://localhost:4321 npm run smoke
+      - name: Run e2e against production preview (forecast stubbed)
+        run: |
+          node e2e/forecast-stub.mjs &
+          npx playwright install --with-deps chromium
+          BASE_URL=http://localhost:4321 npm run e2e
       - if: always()
         run: supabase stop --no-backup
 

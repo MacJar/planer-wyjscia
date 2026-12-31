@@ -1,7 +1,7 @@
 import type { ForecastHour } from "@/lib/verdict/types";
 
 export const OPEN_METEO_ATTRIBUTION = "Dane: Open-Meteo.com (CC BY 4.0)";
-const BASE_URL = "https://api.open-meteo.com/v1/forecast";
+export const DEFAULT_OPEN_METEO_BASE_URL = "https://api.open-meteo.com/v1/forecast";
 
 interface OpenMeteoResponse {
   hourly?: {
@@ -12,7 +12,7 @@ interface OpenMeteoResponse {
   };
 }
 
-export function buildForecastUrl(lat: number, lon: number, hours = 12): string {
+export function buildForecastUrl(lat: number, lon: number, hours = 12, baseUrl = DEFAULT_OPEN_METEO_BASE_URL): string {
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
@@ -21,7 +21,7 @@ export function buildForecastUrl(lat: number, lon: number, hours = 12): string {
     timezone: "auto",
     forecast_hours: String(hours),
   });
-  return `${BASE_URL}?${params.toString()}`;
+  return `${baseUrl}?${params.toString()}`;
 }
 
 /** Maps an Open-Meteo response to forecast hours; missing values become null (never guessed). */
@@ -42,9 +42,10 @@ export async function fetchForecast(
   lon: number,
   hours = 12,
   fetchImpl: typeof fetch = fetch,
+  baseUrl = DEFAULT_OPEN_METEO_BASE_URL,
 ): Promise<ForecastHour[]> {
   try {
-    const res = await fetchImpl(buildForecastUrl(lat, lon, hours));
+    const res = await fetchImpl(buildForecastUrl(lat, lon, hours, baseUrl));
     if (!res.ok) return [];
     return parseForecast((await res.json()) as OpenMeteoResponse, hours);
   } catch {
